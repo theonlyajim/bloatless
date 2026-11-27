@@ -52,6 +52,7 @@ dependencies {
     implementation(project(":adb:session"))
     // T7: the real implementations behind Seams (layer 9 may use every lower layer).
     implementation(project(":adb:wire"))
+    implementation(project(":adb:pairing"))   // Bloatless 1.1.0: Wireless debugging pairing
     implementation(project(":core:ops"))
     implementation(project(":core:spec"))
     implementation(project(":core:probe"))

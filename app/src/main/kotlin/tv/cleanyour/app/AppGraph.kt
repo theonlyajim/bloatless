@@ -177,6 +177,23 @@ class AppGraph(context: Context, val appVersion: String = versionOf(context), va
     val gate = GateKeeper(credentialGate, clock, copy)
     val ledger = RunLedger(documents, journal)
     val runner = PlanRunner(planner, engine, gate, ledger, facts, snapshots, prober)
+    // Bloatless 1.1.0 (phones and tablets, RFC-PHONE-1): apart from every TV object above. Phones pair with the
+    // 6-digit code, connect over Wireless debugging's TLS with the phone-mode key, and live under phones/.
+    val phones = tv.cleanyour.core.flows.PhoneRepository(documents)
+    val phoneSessions = AdbSessionManager(tv.cleanyour.android.platform.PhoneSocketFactory(), signer,
+        tls = tv.cleanyour.android.platform.AndroidTlsUpgrader(phoneKey), clock = clock, scope = workScope, log = { CytLog.i(it) })
+    val phoneAccess = tv.cleanyour.core.flows.PhoneAccess(phoneSessions, discovery, phones, clock, prober, tv.cleanyour.core.probe.DeviceKinds,
+        pairer = { host, port, code ->
+            if (android.os.Build.VERSION.SDK_INT < 29) tv.cleanyour.core.flows.PairResult.Failed("needs Android 10 on this phone")
+            else runCatching {
+                val channel = tv.cleanyour.android.platform.AndroidTlsChannel.open(host, port, phoneKey)
+                when (val r = tv.cleanyour.adb.pairing.PairingClient(phoneKey).pair(channel, code)) {
+                    is tv.cleanyour.adb.pairing.PairingResult.Paired -> tv.cleanyour.core.flows.PairResult.Paired(r.deviceGuid)
+                    tv.cleanyour.adb.pairing.PairingResult.WrongCode -> tv.cleanyour.core.flows.PairResult.WrongCode
+                    is tv.cleanyour.adb.pairing.PairingResult.Failed -> tv.cleanyour.core.flows.PairResult.Failed(r.reason)
+                }
+            }.getOrElse { e -> CytLog.w("phone pairing failed", e); tv.cleanyour.core.flows.PairResult.Failed(e.javaClass.simpleName) }
+        })
     val restorePoint = RestorePointWriter(restoreFiles, blobs, ledger, runner)
     val access = TvAccess(sessions, discovery, tvs, clock, log = FlowLog { CytLog.i(it) })
     val sessionEnd = SessionEnd(sessions, discovery, tvs, runner, foreground)
