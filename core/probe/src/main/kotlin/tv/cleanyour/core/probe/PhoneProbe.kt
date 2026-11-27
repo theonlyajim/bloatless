@@ -24,6 +24,9 @@ interface PhoneProbe {
     suspend fun recentlyInFront(s: TvSession, sinceMs: Long, nowMs: Long): List<InFront>
     // Every app (system ones too) that may install other apps (REQUEST_INSTALL_PACKAGES allowed).
     suspend fun sideloaders(s: TvSession): List<PackageName>
+    // Bloatless 1.3.0: when each app was last used or on screen (epoch ms); an app never used is absent.
+    // Empty when the read fails: nothing then counts as used.
+    suspend fun lastUsed(s: TvSession): Map<PackageName, Long> = emptyMap()
 }
 
 // Fixed read-only scripts (no data in them); each section starts with "== NAME".
@@ -64,6 +67,13 @@ class AdbPhoneProbe : PhoneProbe {
 
     override suspend fun roles(s: TvSession): PhoneRoles = PhoneParsers.roles(run(s, ROLES))
 
+    override suspend fun lastUsed(s: TvSession): Map<PackageName, Long> = parseLastUsed(run(s, USAGE, 4 * 1024 * 1024))
+
+    fun parseLastUsed(scriptOutput: String): Map<PackageName, Long> {
+        val out = PhoneParsers.sections(scriptOutput)
+        return PhoneParsers.lastUsed(out["USAGE"].orEmpty().joinToString("\n"), out["TZ"].orEmpty().joinToString("\n"))
+    }
+
     override suspend fun recentlyInFront(s: TvSession, sinceMs: Long, nowMs: Long): List<InFront> {
         val out = PhoneParsers.sections(run(s, IN_FRONT, 2 * 1024 * 1024))
         fun part(k: String) = out[k].orEmpty().joinToString("\n")
@@ -81,6 +91,8 @@ class AdbPhoneProbe : PhoneProbe {
             // Bloatless 1.1.2: Android 13+ keeps notifications as a per-uid mode, which query-op does not list.
             "echo '== NOTIFY'; dumpsys appops --op POST_NOTIFICATION | grep -E '^  Uid |POST_NOTIFICATION: mode='; " +
             "echo '== FIRSTBOOT'; dumpsys package android | grep -m 1 firstInstallTime; echo '== TZ'; date +%z")
+        // Bloatless 1.3.0: every interval's stats line (daily, weekly, monthly, yearly); the newest use wins.
+        val USAGE = ShellLine("echo '== USAGE'; dumpsys usagestats | grep -E ' package=[^ ]+ totalTimeUsed='; echo '== TZ'; date +%z")
         val SIDELOADERS = ShellLine("appops query-op --user 0 REQUEST_INSTALL_PACKAGES allow")
         val ROLES = ShellLine("for r in SMS DIALER HOME ASSISTANT; do echo \"== \$r\"; cmd role get-role-holders --user 0 android.app.role.\$r; done; " +
             "echo '== IME'; settings get secure default_input_method")

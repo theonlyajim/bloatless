@@ -42,7 +42,8 @@ class BrandExtrasMachineTest {
         com.brand.y	R	BRAND	Y		y
     """.trimIndent() + "\n")
 
-    private class Probe : PhoneProbe {
+    private class Probe(val used: Map<PackageName, Long> = emptyMap()) : PhoneProbe {
+        override suspend fun lastUsed(s: TvSession) = used
         override suspend fun apps(s: TvSession) = emptyList<PhoneApp>()
         override suspend fun roles(s: TvSession) = PhoneRoles(null, null, null, PackageName("com.miui.home"), null)
         override suspend fun recentlyInFront(s: TvSession, sinceMs: Long, nowMs: Long) = emptyList<InFront>()
@@ -63,8 +64,8 @@ class BrandExtrasMachineTest {
         return Triple(h, access, id)
     }
 
-    private fun machine(h: Harness, access: PhoneAccess, id: TvId, scope: kotlinx.coroutines.CoroutineScope) = PhoneManageMachine(PhoneDeps(
-        phones = access.phones, access = access, probe = Probe(), runner = h.runner, engine = h.engine, ledger = h.ledger, snapshots = h.snapshots,
+    private fun machine(h: Harness, access: PhoneAccess, id: TvId, scope: kotlinx.coroutines.CoroutineScope, probe: PhoneProbe = Probe()) = PhoneManageMachine(PhoneDeps(
+        phones = access.phones, access = access, probe = probe, runner = h.runner, engine = h.engine, ledger = h.ledger, snapshots = h.snapshots,
         blockAds = null, clock = h.clock, log = FlowLog { h.logLines += it }, ownPkg = own, isSelf = { false }, prober = h.prober, appScope = scope,
         extras = catalog), scope, id)
 
@@ -78,6 +79,15 @@ class BrandExtrasMachineTest {
         assertEquals(setOf(b), s.extras.more.flatMap { it.rows }.map { it.entry.pkg }.toSet())
         assertEquals(setOf(a, d2), s.extrasTicks)
         assertEquals(listOf(c), s.extras.switchedOff.map { it.pkg })
+    }
+
+    // 1.3.0: an ad app the person opened this month is listed but not ticked; one from months ago is ticked.
+    @Test fun anAppUsedThisMonthIsNotTicked() = runTest {
+        val (h, access, id) = setUp(phone)
+        val now = h.clock.nowMs()
+        val m = machine(h, access, id, backgroundScope, Probe(mapOf(a to now - 2L * 86_400_000L, d2 to now - 90L * 86_400_000L))); settle()
+        assertEquals(setOf(d2), m.state.value.extrasTicks)
+        assertTrue(m.state.value.extras.main.flatMap { it.rows }.single { it.entry.pkg == a }.used)
     }
 
     @Test fun noExtrasNoCard() = runTest {
@@ -124,6 +134,8 @@ class BrandExtrasMachineTest {
         val x = p("com.brand.x"); val y = p("com.brand.y")
         val (h, access, id) = setUp(mapOf(x to sys(true), y to sys(true)))
         val m = machine(h, access, id, backgroundScope); settle()
+        assertEquals(emptySet(), m.state.value.extrasTicks, "brand apps are not ticked by default (1.3.0)")
+        m.dispatch(PhoneManageIntent.ToggleExtra(y)); settle()
         m.dispatch(PhoneManageIntent.ToggleExtra(x)); settle()
         assertEquals(setOf(x, y), m.state.value.extrasTicks)
         m.dispatch(PhoneManageIntent.ToggleExtra(y)); settle()

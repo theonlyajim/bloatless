@@ -86,7 +86,7 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
 
     private data class Loaded(val phone: Tv, val apps: List<PhoneApp>, val roles: PhoneRoles, val front: List<InFront>, val sideloaders: List<PackageName>,
         val blockAds: BlockAdsTile, val restorePointAtMs: Long?, val switchedOff: Int, val sideloadBlocked: Boolean,
-        val snapshot: tv.cleanyour.core.model.Snapshot?)
+        val snapshot: tv.cleanyour.core.model.Snapshot?, val used: Set<PackageName>)
     private data object Offline
     private data class Busy(val on: Boolean)
     private data class Result(val r: PhoneResult, val securitySettings: Boolean = false, val reason: String? = null)
@@ -114,6 +114,8 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
         val roles = attempt { d.probe.roles(s) }.getOrDefault(PhoneRoles(null, null, null, null, null, known = false))
         val front = attempt { d.probe.recentlyInFront(s, now - WHO_WINDOW_MS, now) }.getOrDefault(emptyList())
         val sideloaders = attempt { d.probe.sideloaders(s) }.getOrDefault(emptyList())
+        // 1.3.0: apps used in the last 30 days are never ticked by default (field test).
+        val used = attempt { d.probe.lastUsed(s) }.getOrDefault(emptyMap()).filterValues { it >= now - BrandExtras.USED_WINDOW_MS }.keys
         val latest = attempt { d.snapshots.latest(id) }.getOrNull()
         val tile = when {
             phone.facts.sdk < BlockAdsSpec.MIN_SDK -> BlockAdsTile.NEEDS_ANDROID_9
@@ -127,7 +129,7 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
         val packages = latest?.packages.orEmpty()
         val off = changes.mapNotNull { (it.op as? Op.Disable)?.pkg }.toSet().count { p ->
             packages[p]?.let { !BrandExtras.isOn(it) } ?: (apps.firstOrNull { it.pkg == p }?.enabled == false) }
-        send(Loaded(phone, apps, roles, front, sideloaders, tile, attempt { d.snapshots.baseline(id) }.getOrNull()?.takenAtMs, off, denied.isNotEmpty(), latest))
+        send(Loaded(phone, apps, roles, front, sideloaders, tile, attempt { d.snapshots.baseline(id) }.getOrNull()?.takenAtMs, off, denied.isNotEmpty(), latest, used))
     }
 
     override fun reduce(state: PhoneManageState, event: Any): PhoneManageState = when (event) {
@@ -140,6 +142,7 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
                 sideloaders = event.sideloaders, sideloadBlocked = event.sideloadBlocked, blockAds = event.blockAds,
                 restorePointAtMs = event.restorePointAtMs, switchedOff = event.switchedOff).let { st ->
                 extrasSnapshot = event.snapshot
+                extrasUsed = event.used
                 extrasSelf = d.isSelf(event.phone)
                 // The defaults, with what the person ticked or unticked kept across reloads (final review 4).
                 val first = extrasView(st, emptySet())
@@ -217,12 +220,13 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
     // The brand extras page's inputs from the last load: every package with its state, and self-mode.
     @Volatile private var extrasSnapshot: tv.cleanyour.core.model.Snapshot? = null
     @Volatile private var extrasSelf = false
+    @Volatile private var extrasUsed: Set<PackageName> = emptySet()
     // What the person ticked or unticked by hand, kept over reloads (Turn back on and Switch off reload the page).
     @Volatile private var manualOn: Set<PackageName> = emptySet()
     @Volatile private var manualOff: Set<PackageName> = emptySet()
 
     private fun extrasView(st: PhoneManageState, ticks: Set<PackageName>): ExtrasView =
-        BrandExtras.view(d.extras, extrasSnapshot?.packages.orEmpty(), st.roles, extrasSelf, d.ownPkg, ticks, extrasSnapshot)
+        BrandExtras.view(d.extras, extrasSnapshot?.packages.orEmpty(), st.roles, extrasSelf, d.ownPkg, ticks, extrasSnapshot, extrasUsed)
 
     private fun ticked(ticks: Set<PackageName>, pkgs: Set<PackageName>): Set<PackageName> { manualOn = manualOn + pkgs; manualOff = manualOff - pkgs; return ticks + pkgs }
     private fun unticked(ticks: Set<PackageName>, pkgs: Set<PackageName>): Set<PackageName> { manualOff = manualOff + pkgs; manualOn = manualOn - pkgs; return ticks - pkgs }

@@ -60,6 +60,15 @@ class PhoneParsersTest {
         assertFalse(apps.getValue("com.whatsapp").notificationsMuted)
     }
 
+    // Bloatless 1.3.0: when each app was last used (the Android 15 emulator's dumpsys usagestats lines).
+    @Test fun lastUseIsTheNewestOfEveryInterval() {
+        val out = AdbPhoneProbe().parseLastUsed(res("emulator-35", "usage"))
+        assertEquals(PhoneParsers.stampMs("2026-11-26 11:32:33", "+0800"), out[pkg("com.android.chrome")])
+        assertEquals(PhoneParsers.stampMs("2026-11-27 21:05:04", "+0800"), out[pkg("com.ajim.bloatless")])
+        assertFalse(pkg("com.google.android.gm") in out, "never used (1970) is not a use")
+        assertTrue("dumpsys usagestats" in AdbPhoneProbe.USAGE.text)
+    }
+
     @Test fun enabledAndInstallTimesAreRead() {
         val apps = scene("adware-scene").associateBy { it.pkg.value }
         assertFalse(apps.getValue("com.facebook.katana").enabled, "enabled=3 is switched off by the user")

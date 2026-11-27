@@ -27,6 +27,7 @@ class BrandExtrasTest {
         com.ajim.bloatless	R	PARTNER	Bloatless		itself
         com.android.packageinstaller	R	AOSP	Installer		installs
         com.brand.off	R	BRAND	Off		already off
+        com.partner.p	R	PARTNER	Partner		a game stub
     """.trimIndent() + "\n")
     private fun p(s: String) = PackageName(s)
     private fun state(enabled: Boolean) = PackageState(if (enabled) EnabledState.ENABLED else EnabledState.DISABLED_USER, true, 1, null, false, false, null, false)
@@ -99,6 +100,21 @@ class BrandExtrasTest {
         assertTrue(p("com.ads.one") !in v.listed, "persistent")
         assertTrue(p("com.brand.y") in v.listed)
         assertTrue(BrandExtras.offRefusal(p("com.ads.one"), catalog, persistent, roles, false, own, snap) != null)
+    }
+
+    // 1.3.0 (field test: a bokeh camera and a screen recorder were ticked): only junk is ticked by
+    // default (Ads and tracking, Partner apps), and never an app the person used in the last 30 days.
+    @Test fun onlyJunkIsTickedByDefault() {
+        val v = view(pkgs("com.ads.one", "com.brand.y", "com.partner.p"))
+        assertEquals(setOf(p("com.ads.one"), p("com.partner.p")), BrandExtras.defaultTicks(v))
+        assertTrue(p("com.brand.y") in pkgsOf(v.main), "brand apps are listed, just not ticked")
+    }
+
+    @Test fun anAppInUseIsNeverTickedByDefault() {
+        val all = pkgs("com.ads.one", "com.partner.p")
+        val v = BrandExtras.view(catalog, all, roles, false, own, emptySet(), used = setOf(p("com.partner.p")))
+        assertEquals(setOf(p("com.ads.one")), BrandExtras.defaultTicks(v))
+        assertTrue(v.main.flatMap { it.rows }.single { it.entry.pkg == p("com.partner.p") }.used)
     }
 
     @Test fun emptyViewHasNoGroups() {

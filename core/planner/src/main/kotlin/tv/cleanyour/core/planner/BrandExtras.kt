@@ -15,7 +15,8 @@ import tv.cleanyour.core.spec.PhoneExtrasCatalog
 // switch off or on. Pure: the screen (PhoneManageMachine) and the planner ask the same rules, so
 // nothing is offered that the planner would refuse. The phase 1 rules beat UAD: role holders, the
 // connection packages, the static denylist and Bloatless itself are never listed.
-data class ExtraRow(val entry: ExtraEntry, val neededBy: PackageName? = null)   // neededBy: blocked by this enabled app
+// neededBy: blocked by this enabled app; used: the person used it in the last 30 days (never ticked by default).
+data class ExtraRow(val entry: ExtraEntry, val neededBy: PackageName? = null, val used: Boolean = false)
 data class ExtraSection(val group: ExtraGroup, val rows: List<ExtraRow>)
 data class ExtrasView(val main: List<ExtraSection>, val more: List<ExtraSection>, val switchedOff: List<ExtraEntry>) {
     val listed: Set<PackageName> get() = (main + more).flatMap { s -> s.rows.map { it.entry.pkg } }.toSet()
@@ -24,19 +25,27 @@ data class ExtrasView(val main: List<ExtraSection>, val more: List<ExtraSection>
 object BrandExtras {
     // `snapshot`: the phone's read, so the engine's switch-off rule (persistent, keyboard, home screens) is asked too.
     fun view(catalog: PhoneExtrasCatalog, packages: Map<PackageName, PackageState>, roles: PhoneRoles, self: Boolean, ownPkg: PackageName,
-             ticks: Set<PackageName>, snapshot: Snapshot? = null): ExtrasView {
+             ticks: Set<PackageName>, snapshot: Snapshot? = null, used: Set<PackageName> = emptySet()): ExtrasView {
         if (!roles.known) return ExtrasView(emptyList(), emptyList(), emptyList())
         val ok = catalog.entries.values.filter { refusal(it.pkg, catalog, packages, roles, self, ownPkg) == null }
         val (on0, off) = ok.partition { isOn(packages.getValue(it.pkg)) }
         val on = on0.filter { offRefusal(it.pkg, catalog, packages, roles, self, ownPkg, snapshot) == null }
-        val rows = on.map { ExtraRow(it, blockedBy(it, packages, ticks)) }
+        val rows = on.map { ExtraRow(it, blockedBy(it, packages, ticks), it.pkg in used) }
         val main = rows.filter { it.entry.tier == ExtraTier.RECOMMENDED && it.neededBy == null }
         val more = rows - main.toSet()
         return ExtrasView(sections(main), sections(more), off.sortedBy { it.name.lowercase() })
     }
 
-    fun defaultTicks(view: ExtrasView): Set<PackageName> =
-        view.main.flatMap { s -> s.rows.filter { it.entry.tier == ExtraTier.RECOMMENDED && it.neededBy == null }.map { it.entry.pkg } }.toSet()
+    // 1.3.0 (field test): only clear junk is ticked by default, Ads and tracking and Partner apps (preinstalled
+    // games and stubs), and never an app the person uses; brand, Google, carrier and Android extras are the person's call.
+    val JUNK = setOf(ExtraGroup.ADS, ExtraGroup.PARTNER)
+
+    fun defaultTicks(view: ExtrasView): Set<PackageName> = view.main.flatMap { s ->
+        s.rows.filter { it.entry.tier == ExtraTier.RECOMMENDED && it.neededBy == null && !it.used && it.entry.group in JUNK }.map { it.entry.pkg }
+    }.toSet()
+
+    // The window the screen counts as "you use this".
+    const val USED_WINDOW_MS = 30L * 24 * 60 * 60 * 1000
 
     fun blockedBy(entry: ExtraEntry, packages: Map<PackageName, PackageState>, plan: Set<PackageName>): PackageName? =
         entry.neededBy.firstOrNull { n -> n !in plan && packages[n]?.let(::isOn) == true }

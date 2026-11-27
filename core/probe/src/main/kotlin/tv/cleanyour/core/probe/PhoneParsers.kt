@@ -16,10 +16,25 @@ object PhoneParsers {
     private val TIME = Regex("firstInstallTime=(\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2})")
     private val ENABLED = Regex("\\benabled=(\\d)")
     private val EVENT = Regex("time=\"(\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2})\" type=(ACTIVITY_RESUMED|MOVE_TO_FOREGROUND) package=(\\S+)")
+    private val USAGE_PKG = Regex(" package=(\\S+) totalTimeUsed=")
+    private val USAGE_TIME = Regex("lastTime(?:Used|Visible)=\"(\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2})\"")
     private val STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
     private const val DAY_MS = 86_400_000L
 
     fun offset(tz: String): ZoneOffset = runCatching { ZoneOffset.of(tz.trim().let { if (it.length == 5) it.substring(0, 3) + ":" + it.substring(3) else it }) }.getOrDefault(ZoneOffset.UTC)
+
+    // "package=com.x totalTimeUsed=… lastTimeUsed="2026-11-26 11:32:33" … lastTimeVisible="…"": the newest
+    // of both, over every line of a package; the 1970 placeholder (never) is no use.
+    fun lastUsed(usage: String, tz: String): Map<PackageName, Long> {
+        val zone = tz.trim().ifBlank { "+0000" }
+        val out = HashMap<PackageName, Long>()
+        for (line in usage.lines()) {
+            val pkg = pkgOrNull(USAGE_PKG.find(line)?.groupValues?.get(1)) ?: continue
+            val t = USAGE_TIME.findAll(line).mapNotNull { m -> m.groupValues[1].takeUnless { it.startsWith("1970-") }?.let { stampMs(it, zone) } }.maxOrNull() ?: continue
+            if (t > (out[pkg] ?: Long.MIN_VALUE)) out[pkg] = t
+        }
+        return out
+    }
 
     fun stampMs(s: String, tz: String): Long? = runCatching { LocalDateTime.parse(s, STAMP).toInstant(offset(tz)).toEpochMilli() }.getOrNull()
 
