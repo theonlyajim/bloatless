@@ -48,7 +48,8 @@ class BlockAds(private val runner: PlanRunner, private val engine: Engine, priva
         }
         if (plan.steps.isEmpty()) return Run.EMPTY
         return when (val outcome = runner.run(tv, plan, session)) {
-            is RunOutcome.Finished -> if (outcome.state.status == RunStatus.ROLLED_BACK || outcome.state.status == RunStatus.ABANDONED) Run.OTHER else Run.DONE
+            is RunOutcome.Finished -> if (outcome.state.status == RunStatus.ROLLED_BACK || outcome.state.status == RunStatus.ABANDONED) Run.OTHER
+                else Run.DONE.also { attempt { runner.freshSnapshot(session) } }   // the TV as it is now, for Manage's tile and the next plan
             is RunOutcome.Paused -> Run.PAUSED
             else -> Run.OTHER
         }

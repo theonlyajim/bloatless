@@ -12,6 +12,7 @@ import tv.cleanyour.core.planner.PlanKind
 import tv.cleanyour.core.planner.PlanRequest
 import tv.cleanyour.core.planner.PlanResult
 import tv.cleanyour.testing.fixtures.FakeEngine
+import tv.cleanyour.testing.fixtures.Samples
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -40,6 +41,15 @@ class BlockAdsTest {
         assertEquals(BlockAdsResult.ON, blockAds(h).set(tv, h.session, on = true))
         assertEquals(listOf(true), h.planner.requests.filterIsInstance<PlanRequest.BlockAds>().map { it.on })
         assertTrue(h.logLines.contains("block ads: on"))
+    }
+
+    @Test fun theTvIsReadAgainAfterTheChange() = runTest {
+        val h = harness(); val tv = h.knownTv()
+        var reads = 0
+        h.prober.snapshotFor = { r -> reads++; Samples.snapshot(reason = r, takenAtMs = Samples.NOW_MS + 1_000L * reads) }
+        assertEquals(BlockAdsResult.ON, blockAds(h).set(tv, h.session, on = true))
+        assertEquals(2, reads, "one read to plan from, one after the run")
+        assertEquals(Samples.NOW_MS + 2_000, h.snapshots.latest(tv.id)?.takenAtMs, "the read after the run is the newest")
     }
 
     @Test fun aFailedCheckPutsBackOnlyTheDnsSettings() = runTest {

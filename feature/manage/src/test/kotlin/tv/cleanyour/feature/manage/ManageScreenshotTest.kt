@@ -233,6 +233,8 @@ object ManageShots {
     val all: List<Shot> = listOf(
         // M1 Manage
         Shot("manage_clean") { ManageScreen(manage(), {}) },
+        // Bloatless 1.0.9: the Block ads switch, on.
+        Shot("manage_block_ads_on", 1000.dp) { ManageScreen(manage(card().copy(blockAds = tv.cleanyour.core.flows.BlockAdsTile.ON)), {}) },
         Shot("manage_custom_level") { ManageScreen(manage(card(level = Level.CUSTOM)), {}) },
         Shot("manage_original") { ManageScreen(manage(card(clean = false, switchedOff = 0)), {}) },
         Shot("manage_offline") { ManageScreen(manage(card(chip = ChipState.OFFLINE), offline = true), {}) },

@@ -14,6 +14,8 @@ import tv.cleanyour.core.engine.RunState
 import tv.cleanyour.core.model.DebugState
 import tv.cleanyour.core.model.Level
 import tv.cleanyour.core.model.TvId
+import tv.cleanyour.core.model.Snapshot
+import tv.cleanyour.core.planner.BlockAdsSpec
 import tv.cleanyour.core.planner.HomeHelper
 import tv.cleanyour.core.planner.PutBackAdvice
 import tv.cleanyour.core.session.SessionHold
@@ -62,7 +64,12 @@ data class TvCard(
     val prayer: PrayerSettings = PrayerSettings.OFF,
     // Bloatless: apps this phone switched off that the newest read of the TV shows on again (an update, a reset).
     val cameBack: Int = 0,
+    // Bloatless 1.0.9: the TV's Private DNS on AdGuard DNS (BlockAdsSpec), as the newest read or the last tap says.
+    val blockAds: BlockAdsTile = BlockAdsTile.OFF,
 )
+
+// Bloatless 1.0.9: the Block ads tile. NEEDS_ANDROID_9: the TV is older and the tile does nothing.
+enum class BlockAdsTile { ON, OFF, NEEDS_ANDROID_9 }
 
 data class ManageState(
     val cards: List<TvCard> = emptyList(),
@@ -72,6 +79,7 @@ data class ManageState(
     val loading: Boolean = true,
     val addOns: Boolean = true,       // STORES-PLAN 1: the "Cards and modules" row (off in the Play build)
     val switchingHome: Boolean = false,   // 0.4.6: the wizard Home row's "Switch it back on" is running
+    val blockAdsBusy: Boolean = false,    // Bloatless 1.0.9: the Block ads tile's tap is running
 ) {
     val current: TvCard? get() = cards.firstOrNull { it.id == selected } ?: cards.firstOrNull()
 }
@@ -99,6 +107,7 @@ sealed interface ManageIntent {
     // 0.4.8 (PLAN item 4): Manage is on screen (the app came back, or a page above it closed) or left it.
     data object Resumed : ManageIntent
     data object Paused : ManageIntent
+    data class SetBlockAds(val on: Boolean) : ManageIntent   // Bloatless 1.0.9: the Block ads tile
 }
 
 class ManageMachine(
@@ -114,6 +123,10 @@ class ManageMachine(
     private data class WizardHomeRead(val tvId: TvId, val applies: Boolean, val stockBack: Boolean = false)
     private data class SwitchingHome(val on: Boolean)
     private data class RestartsRead(val tvId: TvId, val tally: RestartTally)
+    private data class BlockAdsRead(val tvId: TvId, val tile: BlockAdsTile)
+    private data class BlockAdsBusy(val on: Boolean)
+    // Bloatless 1.0.9: what the last tap left on each TV, until the next read of the TV says otherwise.
+    private val blockAdsTapped = java.util.concurrent.ConcurrentHashMap<TvId, Pair<BlockAdsTile, Long?>>()
     // 0.4.6: what the last connect read of each TV's Home said (WizardHome), for the cards.
     private val wizardHomes = java.util.concurrent.ConcurrentHashMap<TvId, Boolean>()
     // 0.4.8 (PLAN item 4): while Manage is on screen it keeps one hold on the shown TV's session, so the socket does not
@@ -165,6 +178,7 @@ class ManageMachine(
                         restarts = attempt { d.restarts.load(tv.id) }.getOrNull()?.takeIf { it.path != null },
                         prayer = attempt { PrayerPrefs(d.documents).load(tv.id) }.getOrNull() ?: PrayerSettings.OFF,
                         cameBack = offPkgs.count { p -> latest?.packages?.get(p)?.enabled.let { it == EnabledState.ENABLED || it == EnabledState.DEFAULT } },
+                        blockAds = blockAdsTapped[tv.id]?.takeIf { it.second == latest?.takenAtMs }?.first ?: blockAdsTile(latest),
                     )
                 }
                 send(Loaded(cards))
@@ -277,6 +291,42 @@ class ManageMachine(
         checkWizardHome()
     }
 
+    // Bloatless 1.0.9: the tile from a read of the TV.
+    private fun blockAdsTile(s: Snapshot?): BlockAdsTile = when {
+        s != null && s.facts.sdk < BlockAdsSpec.MIN_SDK -> BlockAdsTile.NEEDS_ANDROID_9
+        s != null && BlockAdsSpec.isOn(s.settings) -> BlockAdsTile.ON
+        else -> BlockAdsTile.OFF
+    }
+
+    // Bloatless 1.0.9: the Block ads tile's tap. BlockAds puts the DNS back itself when the TV cannot reach AdGuard DNS.
+    private suspend fun setBlockAds(id: TvId, on: Boolean) {
+        val tv = d.tv(id) ?: return
+        send(BlockAdsBusy(true))
+        val result = when (val a = d.access.session(id)) {
+            is AccessResult.Ok -> attempt { BlockAds(d.runner, d.engine, d.ledger, d.log).set(tv, a.session, on) }.getOrDefault(BlockAdsResult.FAILED)
+            else -> null
+        }
+        send(BlockAdsBusy(false))
+        val now = when (result) {
+            BlockAdsResult.ON -> BlockAdsTile.ON
+            BlockAdsResult.OFF, BlockAdsResult.NO_DNS -> BlockAdsTile.OFF
+            BlockAdsResult.UNCHANGED -> if (on) BlockAdsTile.ON else BlockAdsTile.OFF
+            BlockAdsResult.FAILED, null -> null
+        }
+        if (now != null) {
+            blockAdsTapped[id] = now to attempt { d.snapshots.latest(id) }.getOrNull()?.takenAtMs
+            send(BlockAdsRead(id, now))
+        }
+        when (result) {
+            BlockAdsResult.ON -> effect(ManageEffect.Snackbar(SnackKind.BLOCK_ADS_ON, tv.nickname, false))
+            BlockAdsResult.OFF -> effect(ManageEffect.Snackbar(SnackKind.BLOCK_ADS_OFF, tv.nickname, false))
+            BlockAdsResult.UNCHANGED -> effect(ManageEffect.Snackbar(if (on) SnackKind.BLOCK_ADS_ON else SnackKind.BLOCK_ADS_OFF, tv.nickname, false))
+            BlockAdsResult.NO_DNS -> effect(ManageEffect.Snackbar(SnackKind.BLOCK_ADS_NO_DNS, tv.nickname, false))
+            BlockAdsResult.FAILED -> effect(ManageEffect.Snackbar(SnackKind.FAILED, "Block ads", false))
+            null -> {}   // no session: the offline card says so
+        }
+    }
+
     // 0.4.0: the saved dock can hold more apps than the TV shows (HomeChoice.dock), so the card names
     // the ones the TV shows: the dock and its rows at the saved apps in a row, else the look's own.
     private fun shownDock(home: HomeChoice): List<tv.cleanyour.core.model.PackageName> {
@@ -296,6 +346,8 @@ class ManageMachine(
         Reconnecting -> state.copy(reconnecting = true)
         is WizardHomeRead -> state.copy(cards = state.cards.map { if (it.id == event.tvId) it.copy(wizardHome = event.applies, stockHomeBack = event.stockBack) else it })
         is SwitchingHome -> state.copy(switchingHome = event.on)
+        is BlockAdsBusy -> state.copy(blockAdsBusy = event.on)
+        is BlockAdsRead -> state.copy(cards = state.cards.map { if (it.id == event.tvId) it.copy(blockAds = event.tile) else it })
         is RestartsRead -> state.copy(cards = state.cards.map { if (it.id == event.tvId) it.copy(restarts = event.tally) else it })
         is Reconnected -> state.copy(reconnecting = false, offline = !event.ok && state.offline)
         else -> state
@@ -315,6 +367,7 @@ class ManageMachine(
                 send(Reconnected(ok))
                 if (ok) connected()
             }
+            is ManageIntent.SetBlockAds -> if (id != null && !before.blockAdsBusy && after.current?.blockAds.let { it != null && it != BlockAdsTile.NEEDS_ANDROID_9 }) scope.launch { setBlockAds(id, event.on) }
             ManageIntent.SwitchStockHomeOn -> if (id != null && !before.switchingHome && after.current?.wizardHome == true) scope.launch { switchStockHomeOn(id) }
             is ManageIntent.Open -> if (event.section != ManageSection.MODULES || d.store.addOns) id?.let { effect(ManageEffect.Navigate("${event.section.key}/${it.value}")) }
             ManageIntent.SetUpAnother -> effect(ManageEffect.Navigate("setup"))

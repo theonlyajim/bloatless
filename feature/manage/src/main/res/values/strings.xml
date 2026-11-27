@@ -295,6 +295,14 @@
     <string name="dash_stat_dock">in the dock</string>
     <string name="dash_stat_back">came back on</string>
     <string name="dash_stat_restore">restore point</string>
+    <string name="dash_block_ads">Block ads</string>
+    <string name="dash_block_ads_on">On: ads and trackers in apps are blocked (AdGuard DNS). YouTube ads stay.</string>
+    <string name="dash_block_ads_off">Off. Blocks ads and trackers in apps for the whole TV (AdGuard DNS).</string>
+    <string name="dash_block_ads_old">Needs Android 9 or later on the TV</string>
+    <string name="dash_block_ads_busy">Checking the TV still reaches the internet…</string>
+    <string name="block_ads_snack_on">Ads are blocked on {tv}</string>
+    <string name="block_ads_snack_off">Block ads is off on {tv}</string>
+    <string name="block_ads_snack_no_dns">Block ads was turned off: the TV could not reach AdGuard DNS</string>
     <string name="dash_prayer">Prayer times</string>
     <string name="dash_prayer_off">Off</string>
     <string name="dash_prayer_on">{zone} · {azan}</string>

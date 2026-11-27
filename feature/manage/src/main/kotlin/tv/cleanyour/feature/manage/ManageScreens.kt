@@ -36,6 +36,7 @@ import tv.cleanyour.core.flows.AppSettingsState
 import tv.cleanyour.core.flows.LeftoversIntent
 import tv.cleanyour.core.flows.LeftoversState
 import tv.cleanyour.core.flows.ManageIntent
+import tv.cleanyour.core.flows.BlockAdsTile
 import tv.cleanyour.core.flows.ManageSection
 import tv.cleanyour.core.flows.ManageState
 import tv.cleanyour.core.flows.Confirmations
@@ -193,6 +194,17 @@ fun ManageScreen(state: ManageState, onIntent: (ManageIntent) -> Unit, modifier:
                 DashTileSpec(CytIcons.Undo, stringResource(R.string.manage_row_restore), tv.restorePointAtMs?.let { shortDateTime(it, locale) }) {
                     onIntent(ManageIntent.Open(ManageSection.RESTORE_POINT)) },
             ), Modifier.padding(top = 12.dp))
+            // Bloatless 1.0.9: Block ads, one switch; an older TV says why it is not there.
+            ListGroup(Modifier.padding(top = 12.dp)) {
+                SwitchRow(stringResource(R.string.dash_block_ads), tv.blockAds == BlockAdsTile.ON, { onIntent(ManageIntent.SetBlockAds(it)) },
+                    subtitle = when {
+                        state.blockAdsBusy -> stringResource(R.string.dash_block_ads_busy)
+                        tv.blockAds == BlockAdsTile.NEEDS_ANDROID_9 -> stringResource(R.string.dash_block_ads_old)
+                        tv.blockAds == BlockAdsTile.ON -> stringResource(R.string.dash_block_ads_on)
+                        else -> stringResource(R.string.dash_block_ads_off)
+                    },
+                    enabled = !state.blockAdsBusy && tv.blockAds != BlockAdsTile.NEEDS_ANDROID_9)
+            }
             ListGroup(Modifier.padding(top = 12.dp)) {
                 // STORES-PLAN 1: the Play build has no add-ons, so no row that leads to them.
                 // UX finding 9: without the new home screen a card shows as an app, and the row says so.
