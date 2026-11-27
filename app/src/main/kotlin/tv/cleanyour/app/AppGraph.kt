@@ -264,6 +264,21 @@ class AppGraph(context: Context, val appVersion: String = versionOf(context), va
 
     fun setup(scope: CoroutineScope, start: SetupStart) = SetupMachine(setupDeps, scope, start)
     fun manage(scope: CoroutineScope, tvId: TvId?) = ManageMachine(manageDeps, scope, tvId)
+
+    // Bloatless 1.1.0 (phones): this phone's own addresses (self-mode finds its own pairing service), and
+    // whether a saved phone is this one.
+    fun ownHosts(): Set<String> = runCatching {
+        java.net.NetworkInterface.getNetworkInterfaces().toList().flatMap { it.inetAddresses.toList() }
+            .filterIsInstance<java.net.Inet4Address>().mapNotNull { it.hostAddress }.toSet()
+    }.getOrDefault(emptySet()) + "127.0.0.1"
+    fun isSelf(phone: tv.cleanyour.core.model.Tv): Boolean = phone.nickname == "This phone" ||
+        (phone.facts.model == android.os.Build.MODEL && phone.facts.manufacturer.equals(android.os.Build.MANUFACTURER, ignoreCase = true))
+    val phoneProbe = tv.cleanyour.core.probe.AdbPhoneProbe()
+    val phoneDeps get() = tv.cleanyour.core.flows.PhoneDeps(phones, phoneAccess, phoneProbe, runner, engine, ledger, snapshots,
+        tv.cleanyour.core.flows.BlockAds(runner, engine, ledger, FlowLog { CytLog.i(it) }, onStarted = sessionEnd::touched),
+        clock, FlowLog { CytLog.i(it) }, tv.cleanyour.core.model.PackageName(app.packageName), ::isSelf, prober)
+    fun phoneConnect(scope: CoroutineScope, self: Boolean) = tv.cleanyour.core.flows.PhoneConnectMachine(phoneAccess, discovery, scope, self, ::ownHosts)
+    fun phoneManage(scope: CoroutineScope, id: TvId) = tv.cleanyour.core.flows.PhoneManageMachine(phoneDeps, scope, id)
     fun switchedOff(scope: CoroutineScope, tvId: TvId) = SwitchedOffMachine(manageDeps, scope, tvId)
     fun leftovers(scope: CoroutineScope, tvId: TvId) = LeftoversMachine(manageDeps, scope, tvId)
     fun homeScreen(scope: CoroutineScope, tvId: TvId, again: Boolean = false) = HomeScreenMachine(manageDeps, scope, tvId, again)

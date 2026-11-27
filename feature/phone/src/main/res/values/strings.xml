@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bloatless 1.1.0, :feature:phone. English source strings (ICU MessageFormat, named arguments). -->
+<resources>
+    <string name="start_title">Bloatless</string>
+    <string name="start_by">by Ajim</string>
+    <string name="start_lead">What do you want to clean?</string>
+    <string name="start_tv">A TV</string>
+    <string name="start_tv_sub">Android TV and Google TV, over Wi-Fi</string>
+    <string name="start_this_phone">This phone</string>
+    <string name="start_this_phone_sub">Ads, junk apps and the brand\'s extras on this phone</string>
+    <string name="start_other_phone">Another phone or tablet</string>
+    <string name="start_other_phone_sub">Your parents\' phone, a kid\'s tablet, over Wi-Fi</string>
+    <string name="start_needs_android_10">Needs Android 10 on this phone</string>
+    <string name="start_devices">Your devices</string>
+    <string name="start_device_tv">TV</string>
+    <string name="start_device_phone">Phone</string>
+    <string name="start_device_tablet">Tablet</string>
+    <string name="start_device_check">Check</string>
+
+    <string name="connect_title">Connect to the phone</string>
+    <string name="connect_title_self">Connect to this phone</string>
+    <string name="connect_choose">Phones on this Wi-Fi with Wireless debugging on. Pick yours:</string>
+    <string name="connect_none_yet">Looking for the phone… Keep its Wireless debugging screen open.</string>
+    <string name="connect_lead">On {device}, on the same Wi-Fi:</string>
+    <string name="connect_step1">Settings › About phone › tap OS version or Build number 7 times</string>
+    <string name="connect_step2">Developer options › Wireless debugging on</string>
+    <string name="connect_step3">Tap Pair device with pairing code</string>
+    <string name="connect_step4">Type the 6 digits here</string>
+    <string name="connect_step4_self">Type the 6 digits in the Bloatless notification, or here</string>
+    <string name="connect_code_label">Pairing code</string>
+    <string name="connect_xiaomi">Xiaomi, Redmi and POCO: also switch on USB debugging (Security settings) in Developer options.</string>
+    <string name="connect_button">Connect</string>
+    <string name="connect_pairing">Pairing…</string>
+    <string name="connect_wrong_code">That code didn\'t work. Check the code on the phone and try again.</string>
+    <string name="connect_failed">Couldn\'t connect: {reason}</string>
+    <string name="connect_retry">Try again</string>
+
+    <string name="phone_stat_suspicious">suspicious</string>
+    <string name="phone_stat_off">switched off</string>
+    <string name="phone_stat_restore">restore point</string>
+    <string name="phone_offline">Can\'t reach the phone. Is Wireless debugging still on?</string>
+    <string name="phone_who">Who showed that ad?</string>
+    <string name="phone_who_sub">The app that was in front just now</string>
+    <string name="phone_suspicious">Suspicious apps</string>
+    <string name="phone_suspicious_sub">{count, plural, =0 {Nothing looks wrong} one {# app draws over others, hides its icon or is new} other {# apps draw over others, hide their icon or are new}}</string>
+    <string name="phone_block_ads">Block ads</string>
+    <string name="phone_block_ads_sub">Ads and trackers in apps (AdGuard DNS)</string>
+    <string name="phone_sideload">Apps from outside Play Store</string>
+    <string name="phone_sideload_sub">Browsers, messengers and file apps can\'t install APKs</string>
+    <string name="phone_restore">Undo everything</string>
+    <string name="phone_restore_sub">Put back what Bloatless changed (removed apps stay removed)</string>
+    <string name="phone_done">Done (switch debugging off)</string>
+    <string name="phone_security_note">This Xiaomi phone refused some changes. In Developer options switch on USB debugging (Security settings), then try again.</string>
+    <string name="phone_no_dns">Block ads was turned off: the phone could not reach AdGuard DNS</string>
+
+    <string name="who_nothing">No app showed anything over the screen in the last 30 minutes.</string>
+    <string name="who_was_in_front">Was in front at {time}</string>
+    <string name="who_over">Was in front at {time}, over {app}</string>
+    <string name="who_overlay">Drawing over the screen now</string>
+    <string name="who_installed">Installed {date}</string>
+    <string name="who_remove">Remove this app</string>
+    <string name="who_stop">Stop drawing over apps</string>
+    <string name="who_mute">Mute it</string>
+    <string name="who_switch_off">Switch it off</string>
+    <string name="who_recent">Also in front recently</string>
+
+    <string name="reason_draws_over">Draws over other apps</string>
+    <string name="reason_hidden_icon">Icon hidden</string>
+    <string name="reason_new">Installed in the last 14 days</string>
+    <string name="reason_outside_play">From outside the Play Store</string>
+    <string name="used_by_phone">Used by the phone</string>
+    <string name="came_with_phone">Came with the phone</string>
+
+    <string name="remove_title">Remove {app}?</string>
+    <string name="remove_body">It is uninstalled from this phone and can\'t be put back by Undo. You can install it again from the Play Store.</string>
+    <string name="remove_yes">Remove</string>
+    <string name="remove_no">Cancel</string>
+    <string name="back_cd">Back</string>
+</resources>

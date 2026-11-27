@@ -96,13 +96,17 @@ import tv.cleanyour.feature.setup.SetupFlow
     @Serializable data object AppSettings : Dest
     // 0.3.2 B1, B2: the report preview; kind is ReportKind.key ("tv" or "problem").
     @Serializable data class Report(val kind: String, val tvId: String? = null) : Dest
+    // Bloatless 1.1.0 (phones and tablets): "What do you want to clean?", pairing, and Manage phone.
+    @Serializable data object Start : Dest
+    @Serializable data class PhoneConnect(val self: Boolean) : Dest
+    @Serializable data class Phone(val id: String) : Dest
 }
 
 fun startKey(d: StartDestination): Dest = when (d) {
-    StartDestination.Welcome -> Dest.Setup()
+    StartDestination.Welcome -> Dest.Start   // Bloatless 1.1.0: the chooser; its "A TV" row is today's Setup
     is StartDestination.ResumeRun -> Dest.Setup(d.tvId.value, d.planId.value)
     is StartDestination.ContinueSetup -> Dest.Setup(d.tvId.value)
-    is StartDestination.Manage -> Dest.Manage(d.tvId.value)
+    is StartDestination.Manage -> Dest.Start   // its TV rows open today's Manage
 }
 
 // The back stack after a navigation route (ARCHITECTURE 2.2), pure so the rules are unit tested.
@@ -128,11 +132,14 @@ internal fun applyRoute(stack: MutableList<NavKey>, route: String, noTvs: Boolea
         "appsettings" -> Dest.AppSettings
         "report" -> id?.let { k -> ReportKind.of(k) }?.let { k -> if (k != ReportKind.PROBLEM && parts.getOrNull(2) == null) null else Dest.Report(k.key, parts.getOrNull(2)) }
         "back" -> return if (stack.size > 1) { stack.removeAt(stack.lastIndex); true } else false
+        "start" -> { stack.clear(); stack.add(Dest.Start); return true }
+        "phone" -> when (id) { null -> null; "connect" -> Dest.PhoneConnect(self = parts.getOrNull(2) == "self"); else -> Dest.Phone(id) }
         else -> null
     }
     when {
         route == "home" || route == "welcome" -> { stack.clear(); stack.add(if (noTvs) Dest.Setup() else Dest.Manage(null)) }
-        dest is Dest.Manage -> { stack.clear(); stack.add(dest) }
+        // Bloatless 1.1.0: from the chooser, Manage keeps the chooser under it (Back returns there).
+        dest is Dest.Manage -> { val chooser = stack.firstOrNull() == Dest.Start; stack.clear(); if (chooser) stack.add(Dest.Start); stack.add(dest) }
         dest != null -> stack.add(dest)
     }
     return true
@@ -301,6 +308,27 @@ fun AppRoot(graph: AppGraph, start: Dest, onExit: () -> Unit) {
                     if (isConnectState(state)) ConnectFlow(state, extras, m, onReturning = { go("returning") }, onCopyError = { copyText(context, it, "error") })
                     else SetupFlow(state, extras, m, onCopyCommands = { copyText(context, it) }, onRoute = { go(it) }, photos = photoPicker,
                         onOpenUrl = { url -> scope.launch { onManageEffect(ManageEffect.OpenUrl(url)) } })
+                }
+                // Bloatless 1.1.0: the chooser, pairing a phone, and Manage phone.
+                entry<Dest.Start> {
+                    val tvList by graph.tvs.tvs.collectAsStateWithLifecycle()
+                    val phoneList by graph.phones.tvs.collectAsStateWithLifecycle()
+                    val rows = tvList.sortedByDescending { it.lastSeenAt }.map { tv.cleanyour.feature.phone.DeviceRow("manage/${it.id.value}", it.nickname, listOfNotNull(it.room, it.facts.model).joinToString(" · "), tv.cleanyour.core.model.DeviceKind.TV) } +
+                        phoneList.sortedByDescending { it.lastSeenAt }.map { tv.cleanyour.feature.phone.DeviceRow("phone/${it.id.value}", it.nickname, it.facts.model, it.kind) }
+                    tv.cleanyour.feature.phone.StartScreen(rows, android.os.Build.VERSION.SDK_INT >= 29, onRoute = { go(it) })
+                }
+                entry<Dest.PhoneConnect> { key ->
+                    val m = rememberMachine("phoneconnect:${key.self}") { graph.phoneConnect(it, key.self) }
+                    val state by m.state.collectAsStateWithLifecycle()
+                    if (key.self) PairingCodeNotification.Effect(context, onCode = { m.dispatch(tv.cleanyour.core.flows.PhoneConnectIntent.Code(it)) },
+                        show = state is tv.cleanyour.core.flows.PhoneConnectState.NeedsCode || state is tv.cleanyour.core.flows.PhoneConnectState.Failed)
+                    LaunchedEffect(state) { (state as? tv.cleanyour.core.flows.PhoneConnectState.Done)?.let { d -> backStack.removeAt(backStack.lastIndex); go("phone/${d.id.value}") } }
+                    tv.cleanyour.feature.phone.PhoneConnectScreen(state, key.self, m::dispatch, onBack = { go("back") })
+                }
+                entry<Dest.Phone> { key ->
+                    val m = rememberMachine("phone:${key.id}") { graph.phoneManage(it, TvId(key.id)) }
+                    val state by m.state.collectAsStateWithLifecycle()
+                    tv.cleanyour.feature.phone.PhoneManageScreen(state, m::dispatch, onBack = { go("back") })
                 }
                 entry<Dest.Manage> { key ->
                     val m = rememberMachine("manage:${key.tvId}") { graph.manage(it, key.tvId?.let(::TvId)) }

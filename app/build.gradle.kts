@@ -45,6 +45,7 @@ dependencies {
     implementation(project(":feature:launcher"))
     implementation(project(":feature:modules"))
     implementation(project(":feature:backup"))
+    implementation(project(":feature:phone"))   // Bloatless 1.1.0
     implementation(project(":ui:design"))
     implementation(project(":core:flows"))
     implementation(project(":android:work"))

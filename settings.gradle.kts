@@ -53,6 +53,7 @@ include(":feature:manage")
 include(":feature:launcher")
 include(":feature:modules")
 include(":feature:backup")
+include(":feature:phone")   // Bloatless 1.1.0
 include(":app")
 include(":benchmark")
 
