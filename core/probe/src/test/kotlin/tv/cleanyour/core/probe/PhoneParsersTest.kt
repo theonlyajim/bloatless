@@ -50,6 +50,16 @@ class PhoneParsersTest {
         assertTrue(scene("emulator-35").first { it.pkg.value == "com.gathin.tvhome" }.drawsOver)
     }
 
+    // Android 13+: a muted app shows only as a per-uid mode in `dumpsys appops` (query-op misses it).
+    @Test fun mutedIsReadFromTheUidMode() {
+        val notify = "  Uid u0a179:\n      POST_NOTIFICATION: mode=allow\n  Uid u0a230:\n      POST_NOTIFICATION: mode=ignore\n  Uid 1000:\n      POST_NOTIFICATION: mode=ignore\n"
+        assertEquals(setOf(10230), PhoneParsers.mutedUids(notify))
+        val apps = PhoneParsers.apps(res("adware-scene", "packages"), res("adware-scene", "launcher"), res("adware-scene", "appops"), res("adware-scene", "details"),
+            res("adware-scene", "firstboot"), res("adware-scene", "tz"), notify).associateBy { it.pkg.value }
+        assertTrue(apps.getValue("com.puzzle.jewel.block").notificationsMuted, "uid 10230")
+        assertFalse(apps.getValue("com.whatsapp").notificationsMuted)
+    }
+
     @Test fun enabledAndInstallTimesAreRead() {
         val apps = scene("adware-scene").associateBy { it.pkg.value }
         assertFalse(apps.getValue("com.facebook.katana").enabled, "enabled=3 is switched off by the user")
@@ -64,6 +74,17 @@ class PhoneParsersTest {
         assertEquals(setOf("com.ajim.bloatless", "com.gathin.tvhome"), apps.keys)
         assertTrue(apps.getValue("com.gathin.tvhome").drawsOver, "the APPOPS section reached the parser")
         assertTrue(apps.getValue("com.gathin.tvhome").firstInstallMs != null, "the DETAILS section reached the parser")
+    }
+
+    // Bloatless 1.1.2: one `dumpsys package packages` for the details and the NOTIFY section, as the
+    // Android 15 emulator printed them (Gmail muted, uid u0a166, a system app: not in the -3 list).
+    @Test fun theOneDumpsysScriptParses() {
+        val apps = AdbPhoneProbe().parseApps(res("emulator-35", "apps-script-112")).associateBy { it.pkg.value }
+        assertEquals(setOf("com.ajim.bloatless", "com.gathin.tvhome"), apps.keys)
+        assertEquals(java.time.OffsetDateTime.parse("2026-11-27T01:01:28+08:00").toInstant().toEpochMilli(), apps.getValue("com.gathin.tvhome").firstInstallMs)
+        assertTrue(apps.getValue("com.gathin.tvhome").enabled)
+        val s = AdbPhoneProbe.APPS.text
+        assertTrue("dumpsys package packages" in s && "for p in" !in s, "no dumpsys per app")
     }
 
     // The script the probe sends is the one that produced the fixture.

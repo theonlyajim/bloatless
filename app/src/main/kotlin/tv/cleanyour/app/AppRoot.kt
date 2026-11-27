@@ -324,8 +324,17 @@ fun AppRoot(graph: AppGraph, start: Dest, onExit: () -> Unit) {
                         // From the moment the screen opens: the person goes to Settings next, and in the background this
                         // screen's state stops being collected (the machine itself keeps running and takes the code).
                         show = state !is tv.cleanyour.core.flows.PhoneConnectState.Pairing && state !is tv.cleanyour.core.flows.PhoneConnectState.Done)
+                    // Without notification permission (Android 13+) the code has nowhere to go while Settings is in front.
+                    if (key.self) LaunchedEffect(Unit) {
+                        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
                     LaunchedEffect(state) { (state as? tv.cleanyour.core.flows.PhoneConnectState.Done)?.let { d -> backStack.removeAt(backStack.lastIndex); go("phone/${d.id.value}") } }
-                    tv.cleanyour.feature.phone.PhoneConnectScreen(state, key.self, m::dispatch, onBack = { go("back") })
+                    tv.cleanyour.feature.phone.PhoneConnectScreen(state, key.self, m::dispatch, onBack = { go("back") },
+                        onOpenDeveloperOptions = {
+                            runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                .recoverCatching { context.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                        })
                 }
                 entry<Dest.Phone> { key ->
                     val m = rememberMachine("phone:${key.id}") { graph.phoneManage(it, TvId(key.id)) }

@@ -102,21 +102,25 @@ fun StartScreen(devices: List<DeviceRow>, phoneModeOk: Boolean, onRoute: (String
 }
 
 @Composable
-fun PhoneConnectScreen(state: PhoneConnectState, self: Boolean, onIntent: (PhoneConnectIntent) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun PhoneConnectScreen(state: PhoneConnectState, self: Boolean, onIntent: (PhoneConnectIntent) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier,
+                       onOpenDeveloperOptions: () -> Unit = {}) {
     var code by rememberSaveable { mutableStateOf("") }
     ScreenScaffold(Glow.Tv, modifier, topBar = { CytTopBar(onBack = onBack) }, bottomBar = {
         when (state) {
             is PhoneConnectState.NeedsCode -> PrimaryButton(stringResource(R.string.connect_button), { onIntent(PhoneConnectIntent.Code(code)) }, enabled = code.length == 6)
             PhoneConnectState.Pairing -> PrimaryButton(stringResource(R.string.connect_pairing), {}, loading = true, enabled = false)
             is PhoneConnectState.Failed -> PrimaryButton(stringResource(R.string.connect_retry), { code = ""; onIntent(PhoneConnectIntent.Retry) })
+            is PhoneConnectState.Choosing -> if (self) SecondaryButton(stringResource(R.string.connect_open_dev), onOpenDeveloperOptions)
             else -> {}
         }
     }) {
         ScreenTitle(stringResource(if (self) R.string.connect_title_self else R.string.connect_title), size = TitleSize.HEADLINE)
         when (state) {
             is PhoneConnectState.Choosing -> {
-                Lead(stringResource(if (state.seen.isEmpty()) R.string.connect_none_yet else R.string.connect_choose), Modifier.padding(top = 12.dp, bottom = 12.dp))
+                Lead(stringResource(if (state.seen.isNotEmpty()) R.string.connect_choose else if (self) R.string.connect_none_yet_self else R.string.connect_none_yet), Modifier.padding(top = 12.dp, bottom = 12.dp))
                 if (state.seen.isEmpty()) Spinner()
+                if (state.held != null) Text(stringResource(R.string.connect_held), style = CytTheme.type.bodySmall, color = CytTheme.colors.textSecondary, modifier = Modifier.padding(top = 8.dp, start = 4.dp))
+                if (state.slow && state.seen.isEmpty()) Text(stringResource(if (self) R.string.connect_slow_self else R.string.connect_slow), style = CytTheme.type.bodySmall, color = CytTheme.colors.textSecondary, modifier = Modifier.padding(top = 8.dp, start = 4.dp))
                 else ListGroup {
                     state.seen.forEachIndexed { i, (pairing, connect) ->
                         if (i > 0) ListDivider()
@@ -172,6 +176,19 @@ fun PhoneManageScreen(state: PhoneManageState, onIntent: (PhoneManageIntent) -> 
     }
 }
 
+// What the last tap did when it did not work (review 4): a refusal with its reason, or a failure.
+// 1.1.2 (field test): shown on the page where the button was tapped, not only on the main page.
+@Composable
+private fun ResultNote(state: PhoneManageState) {
+    if (state.securitySettingsNeeded) Text(stringResource(R.string.phone_security_note), style = CytTheme.type.bodySmall, color = CytTheme.colors.warning, modifier = Modifier.padding(top = 12.dp))
+    when (state.lastResult) {
+        PhoneResult.BLOCK_ADS_NO_DNS -> stringResource(R.string.phone_no_dns)
+        PhoneResult.REFUSED -> msg(R.string.phone_refused, "reason" to (state.lastReason ?: ""))
+        PhoneResult.FAILED -> stringResource(R.string.phone_failed)
+        else -> null
+    }?.let { Text(it, style = CytTheme.type.bodySmall, color = CytTheme.colors.warning, modifier = Modifier.padding(top = 12.dp)) }
+}
+
 @Composable
 private fun PhoneMain(state: PhoneManageState, onIntent: (PhoneManageIntent) -> Unit, onWho: () -> Unit, onSuspicious: () -> Unit) {
     val phone = state.phone
@@ -184,14 +201,7 @@ private fun PhoneMain(state: PhoneManageState, onIntent: (PhoneManageIntent) -> 
         DashStat("${state.switchedOff}", stringResource(R.string.phone_stat_off)),
         DashStat(state.restorePointAtMs?.let { DateFormat.getDateInstance(DateFormat.SHORT).format(Date(it)) } ?: "–", stringResource(R.string.phone_stat_restore)),
     ))
-    if (state.securitySettingsNeeded) Text(stringResource(R.string.phone_security_note), style = CytTheme.type.bodySmall, color = CytTheme.colors.warning, modifier = Modifier.padding(top = 12.dp))
-    // What the last tap did when it did not work (review 4): a refusal with its reason, or a failure.
-    when (state.lastResult) {
-        PhoneResult.BLOCK_ADS_NO_DNS -> stringResource(R.string.phone_no_dns)
-        PhoneResult.REFUSED -> msg(R.string.phone_refused, "reason" to (state.lastReason ?: ""))
-        PhoneResult.FAILED -> stringResource(R.string.phone_failed)
-        else -> null
-    }?.let { Text(it, style = CytTheme.type.bodySmall, color = CytTheme.colors.warning, modifier = Modifier.padding(top = 12.dp)) }
+    ResultNote(state)
     ListGroup(Modifier.padding(top = 12.dp)) {
         ListRow(stringResource(R.string.phone_who), subtitle = stringResource(R.string.phone_who_sub), leading = { IconTile(CytIcons.Search) }, onClick = { onIntent(PhoneManageIntent.RefreshWho); onWho() })
         ListDivider()
@@ -223,7 +233,8 @@ private fun WhoPage(state: PhoneManageState, onIntent: (PhoneManageIntent) -> Un
             app?.firstInstallMs?.let { msg(R.string.who_installed, "date" to DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(it))) },
         ).joinToString("\n"), leading = { IconTile(CytIcons.Warning) })
     }
-    Actions(who.pkg, app?.preload == true, app?.drawsOver == true, onIntent, state.busy)
+    Actions(who.pkg, app?.preload == true, app?.drawsOver == true, app?.notificationsMuted == true, onIntent, state.busy)
+    ResultNote(state)
     val rest = state.inFront.filter { it != who && !it.overlay }.take(5)
     if (rest.isNotEmpty()) {
         Overline(stringResource(R.string.who_recent), Modifier.padding(start = 4.dp, top = 16.dp, bottom = 8.dp))
@@ -232,13 +243,14 @@ private fun WhoPage(state: PhoneManageState, onIntent: (PhoneManageIntent) -> Un
 }
 
 @Composable
-private fun Actions(pkg: PackageName, preload: Boolean, drawsOver: Boolean, onIntent: (PhoneManageIntent) -> Unit, busy: Boolean) {
+private fun Actions(pkg: PackageName, preload: Boolean, drawsOver: Boolean, muted: Boolean, onIntent: (PhoneManageIntent) -> Unit, busy: Boolean) {
     Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (!preload) PrimaryButton(stringResource(R.string.who_remove), { onIntent(PhoneManageIntent.Act(PhoneVerb.REMOVE, pkg)) }, enabled = !busy)
         else PrimaryButton(stringResource(R.string.who_switch_off), { onIntent(PhoneManageIntent.Act(PhoneVerb.SWITCH_OFF, pkg)) }, enabled = !busy)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (drawsOver) SecondaryButton(stringResource(R.string.who_stop), { onIntent(PhoneManageIntent.Act(PhoneVerb.STOP_DRAWING, pkg)) }, Modifier.weight(1f), enabled = !busy)
-            SecondaryButton(stringResource(R.string.who_mute), { onIntent(PhoneManageIntent.Act(PhoneVerb.MUTE, pkg)) }, Modifier.weight(1f), enabled = !busy)
+            if (muted) SecondaryButton(stringResource(R.string.who_unmute), { onIntent(PhoneManageIntent.Act(PhoneVerb.UNMUTE, pkg)) }, Modifier.weight(1f), enabled = !busy)
+            else SecondaryButton(stringResource(R.string.who_mute), { onIntent(PhoneManageIntent.Act(PhoneVerb.MUTE, pkg)) }, Modifier.weight(1f), enabled = !busy)
         }
     }
 }
@@ -251,8 +263,9 @@ private fun SuspiciousPage(state: PhoneManageState, onIntent: (PhoneManageIntent
         ListGroup(Modifier.padding(top = 12.dp)) {
             ListRow(s.app.pkg.value, subtitle = reasons(s), leading = { IconTile(if (s.usedByPhone) CytIcons.Shield else CytIcons.Warning) })
         }
-        if (!s.usedByPhone) Actions(s.app.pkg, s.app.preload, s.app.drawsOver, onIntent, state.busy)
+        if (!s.usedByPhone) Actions(s.app.pkg, s.app.preload, s.app.drawsOver, s.app.notificationsMuted, onIntent, state.busy)
     }
+    ResultNote(state)
 }
 
 @Composable

@@ -136,6 +136,8 @@ object GoldenCases {
             Op.SetAppOp(PackageName("com.puzzle.jewel.block"), tv.cleanyour.core.model.AppOpName.SYSTEM_ALERT_WINDOW, tv.cleanyour.core.model.AppOpMode.IGNORE), Prior(settingValue = "allow")),
         GoldenCase("74-set-app-op-back", "Phones: an app's notifications back to how they were",
             Op.SetAppOp(PackageName("com.puzzle.jewel.block"), tv.cleanyour.core.model.AppOpName.POST_NOTIFICATION, tv.cleanyour.core.model.AppOpMode.DEFAULT), Prior(settingValue = "ignore")),
+        GoldenCase("76-mute-android-13", "Phones: an app muted on Android 13+, its notification permission taken away",
+            Op.SetAppOp(PackageName("com.puzzle.jewel.block"), tv.cleanyour.core.model.AppOpName.POST_NOTIFICATION, tv.cleanyour.core.model.AppOpMode.IGNORE, permission = true), Prior(settingValue = "default")),
         GoldenCase("75-remove-user-app", "Phones: a user app removed for user 0, not put back", Op.RemoveUserApp(PackageName("com.puzzle.jewel.block")), Prior(present = true)),
         GoldenCase("72-private-dns-mode", "Block ads: Private DNS on, with that host", Op.SettingsPut(SettingKey.PRIVATE_DNS_MODE, "hostname"), Prior(settingValue = "opportunistic")),
     )
@@ -172,7 +174,7 @@ object GoldenText {
         }
         is Op.Settle -> "Settle seconds=${op.seconds}"
         is Op.CheckDns -> "CheckDns host=${op.host}"
-        is Op.SetAppOp -> "SetAppOp pkg=${op.pkg.value} appOp=${op.appOp.name} mode=${op.mode.name}"
+        is Op.SetAppOp -> "SetAppOp pkg=${op.pkg.value} appOp=${op.appOp.name} mode=${op.mode.name}" + if (op.permission) " permission=true" else ""
         is Op.RemoveUserApp -> "RemoveUserApp pkg=${op.pkg.value}"
         Op.Reboot -> "Reboot"
         Op.DebugOff -> "DebugOff"

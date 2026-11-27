@@ -717,8 +717,10 @@ class DefaultPlanner(
                 val app = r.apps.firstOrNull { it.pkg == pkg }
                 PhoneRules.refusal(pkg, app, r.verb, r.roles, r.self, r.ownPkg)?.let { refuse("${pkg.value}: $it"); return }
             }
+            // Android 13+: notifications follow the POST_NOTIFICATIONS permission (see Op.SetAppOp.permission).
+            val notifyByPermission = snapshot.facts.sdk >= 33
             fun op(pkg: PackageName, o: AppOpName, mode: AppOpMode, prior: String, text: String) =
-                step(Op.SetAppOp(pkg, o, mode), Prior(settingValue = prior), GROUP_PHONE, text, FailurePolicy.CONTINUE)
+                step(Op.SetAppOp(pkg, o, mode, permission = o == AppOpName.POST_NOTIFICATION && notifyByPermission), Prior(settingValue = prior), GROUP_PHONE, text, FailurePolicy.CONTINUE)
             for (pkg in pkgs) {
                 val app = r.apps.firstOrNull { it.pkg == pkg }
                 val n = name(pkg)

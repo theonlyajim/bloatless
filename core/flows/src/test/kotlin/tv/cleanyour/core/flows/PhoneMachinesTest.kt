@@ -84,6 +84,27 @@ class PhoneMachinesTest {
         assertEquals(pairing, assertIs<PhoneConnectState.NeedsCode>(m.state.value).pairing, "the phone's own service, not another phone's")
     }
 
+    // Field test (2026-11-27): the code typed into the notification before mDNS found the phone's own
+    // pairing service was dropped, and the screen waited for ever. It is kept and used once the service shows.
+    @Test fun selfModeKeepsACodeTypedBeforeTheServiceIsFound() = runTest {
+        val (h, access) = harness()
+        val m = PhoneConnectMachine(access, h.discovery, backgroundScope, self = true, ownHosts = { setOf(HOST) })
+        m.dispatch(PhoneConnectIntent.Code("482913")); settle()
+        assertEquals("482913", assertIs<PhoneConnectState.Choosing>(m.state.value).held)
+        h.discovery.emit(DiscoveryEvent.Found(FoundTv(HOST, null, null, setOf(DiscoverySource.ADB_TLS_PAIRING), null, pairing, connect, now)))
+        settle()
+        assertIs<PhoneConnectState.Done>(m.state.value)
+    }
+
+    @Test fun selfModeSaysSoWhenNothingIsFound() = runTest {
+        val (h, access) = harness()
+        val m = PhoneConnectMachine(access, h.discovery, backgroundScope, self = true, ownHosts = { setOf(HOST) })
+        settle()
+        assertEquals(false, assertIs<PhoneConnectState.Choosing>(m.state.value).slow)
+        settle(PhoneConnectMachine.SLOW_MS)
+        assertEquals(true, assertIs<PhoneConnectState.Choosing>(m.state.value).slow, "after a while the screen tells the person what to check")
+    }
+
     // Emulator run: each "Pair with code" dialog has a new port and mDNS may first report an older one;
     // the screen must follow the newest port for the same service, or pairing hits a closed port.
     @Test fun aNewerPortForTheSameServiceIsFollowed() = runTest {

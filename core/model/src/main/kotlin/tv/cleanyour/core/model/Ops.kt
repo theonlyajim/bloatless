@@ -81,7 +81,10 @@ sealed interface Op {
     // grant goes with the app when it is uninstalled).
     data class AppOpAllow(val pkg: PackageName, val appOp: AppOpName) : Op
     // RFC-PHONE-1: a phone app's app-op set to `mode`; Prior.settingValue holds the mode it had (lowercase), its inverse.
-    data class SetAppOp(val pkg: PackageName, val appOp: AppOpName, val mode: AppOpMode) : Op
+    // Bloatless 1.1.2: `permission` (POST_NOTIFICATION on Android 13+ only, set by the planner from the phone's SDK):
+    // the POST_NOTIFICATIONS permission is taken away (user-fixed) or given back as well, since on those
+    // Androids the app-op follows the permission and `appops set` alone is put straight back.
+    data class SetAppOp(val pkg: PackageName, val appOp: AppOpName, val mode: AppOpMode, val permission: Boolean = false) : Op
     // RFC-PHONE-1: a phone's user app uninstalled for user 0; cannot be put back.
     data class RemoveUserApp(val pkg: PackageName) : Op }
 

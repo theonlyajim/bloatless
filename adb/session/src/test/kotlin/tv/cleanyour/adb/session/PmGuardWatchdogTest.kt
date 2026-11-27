@@ -86,4 +86,16 @@ class PmGuardWatchdogTest {
         assertIs<AdbError.Policy.GuardFailed>(e.error)
         assertTrue(rig.adbd.connections.single().openedServices.none { it.endsWith("&;") })
     }
+
+    // Bloatless 1.1.2 (field test): Mute on Android 13+ sends each pm line on its own; a `|| true` after
+    // `pm revoke` was refused here in 1.1.2's first try. These exact lines must pass.
+    @Test fun muteLinesPassTheGuard() {
+        for (l in listOf(
+            "'pm' 'revoke' '--user' '0' 'com.puzzle.jewel.block' 'android.permission.POST_NOTIFICATIONS'",
+            "'pm' 'set-permission-flags' '--user' '0' 'com.puzzle.jewel.block' 'android.permission.POST_NOTIFICATIONS' 'user-set' 'user-fixed'",
+            "'pm' 'clear-permission-flags' '--user' '0' 'com.puzzle.jewel.block' 'android.permission.POST_NOTIFICATIONS' 'user-set' 'user-fixed'",
+            "'pm' 'grant' '--user' '0' 'com.puzzle.jewel.block' 'android.permission.POST_NOTIFICATIONS'",
+        )) kotlin.test.assertNull(PmGuard.refusal(l), l)
+        kotlin.test.assertNotNull(PmGuard.refusal("'pm' 'revoke' '--user' '0' 'com.x' 'android.permission.POST_NOTIFICATIONS' >/dev/null 2>&1 || true"))
+    }
 }

@@ -38,6 +38,37 @@ class PhoneOpsTest {
         assertEquals(VerifyResult.Ok, r.check(back, "SYSTEM_ALERT_WINDOW: default\n", null))
     }
 
+    // Field test (1.1.1): on Android 13+ `appops set POST_NOTIFICATION ignore` alone read back "allow" (the
+    // permission puts it back), so Mute always failed. Mute takes the permission away; Unmute gives it back.
+    @Test fun muteTakesTheNotificationPermissionAway() {
+        val mute = r.render(Op.SetAppOp(game, AppOpName.POST_NOTIFICATION, AppOpMode.IGNORE, permission = true)).lines.map { it.text }
+        assertEquals(listOf(
+            "'pm' 'revoke' '--user' '0' 'com.puzzle.jewel.block' 'android.permission.POST_NOTIFICATIONS'",
+            "'pm' 'set-permission-flags' '--user' '0' 'com.puzzle.jewel.block' 'android.permission.POST_NOTIFICATIONS' 'user-set' 'user-fixed'",
+            "'appops' 'set' '--user' '0' 'com.puzzle.jewel.block' 'POST_NOTIFICATION' 'ignore'",
+            "'appops' 'get' '--user' '0' 'com.puzzle.jewel.block' 'POST_NOTIFICATION'"), mute)
+        val unmute = r.render(Op.SetAppOp(game, AppOpName.POST_NOTIFICATION, AppOpMode.DEFAULT, permission = true)).lines.map { it.text }
+        assertEquals("'pm' 'clear-permission-flags' '--user' '0' 'com.puzzle.jewel.block' 'android.permission.POST_NOTIFICATIONS' 'user-set' 'user-fixed'", unmute[0])
+        assertEquals("'pm' 'grant' '--user' '0' 'com.puzzle.jewel.block' 'android.permission.POST_NOTIFICATIONS'", unmute[1])
+        // Android 12 and older: no such permission, the app-op alone (as in 1.1.1).
+        assertEquals(2, r.render(Op.SetAppOp(game, AppOpName.POST_NOTIFICATION, AppOpMode.IGNORE)).lines.size)
+        assertEquals(Op.SetAppOp(game, AppOpName.POST_NOTIFICATION, AppOpMode.DEFAULT, permission = true),
+            r.inverse(Op.SetAppOp(game, AppOpName.POST_NOTIFICATION, AppOpMode.IGNORE, permission = true), Prior(settingValue = "default")))
+    }
+
+    // What the Android 15 emulator printed (2026-11-27).
+    @Test fun muteChecksTheUidMode() {
+        val mute = Op.SetAppOp(game, AppOpName.POST_NOTIFICATION, AppOpMode.IGNORE)
+        assertEquals(VerifyResult.Ok, r.check(mute, "Uid mode: POST_NOTIFICATION: ignore\nPOST_NOTIFICATION: allow\n", null))
+        assertEquals(VerifyResult.Ok, r.check(mute, "POST_NOTIFICATION: ignore; time=+1s ago\n", null), "Android 12 and older")
+        assertIs<VerifyResult.Mismatch>(r.check(mute, "POST_NOTIFICATION: allow\n", null), "put back by the permission")
+        val unmute = Op.SetAppOp(game, AppOpName.POST_NOTIFICATION, AppOpMode.DEFAULT)
+        assertEquals(VerifyResult.Ok, r.check(unmute, "POST_NOTIFICATION: allow\n", null))
+        assertEquals(VerifyResult.Ok, r.check(unmute, "No operations.\nDefault mode: allow\n", null))
+        assertEquals(VerifyResult.Ok, r.check(unmute, "Uid mode: POST_NOTIFICATION: ignore\nPOST_NOTIFICATION: default\n", null), "an app that never asked to notify")
+        assertIs<VerifyResult.Mismatch>(r.check(unmute, "POST_NOTIFICATION: ignore\n", null))
+    }
+
     @Test fun removeUserAppIsUser0AndHasNoInverse() {
         val op = Op.RemoveUserApp(game)
         assertEquals(listOf("'pm' 'uninstall' '--user' '0' 'com.puzzle.jewel.block'"), r.render(op).lines.map { it.text })

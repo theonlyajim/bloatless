@@ -11,7 +11,9 @@ import tv.cleanyour.core.model.TvId
 // seen on the network (its `_adb-tls-pairing` service). This phone (self): its own pairing service is
 // chosen by itself; the code comes in through the notification reply (the app dispatches Code).
 sealed interface PhoneConnectState {
-    data class Choosing(val seen: List<Pair<ServiceRef, ServiceRef?>>) : PhoneConnectState
+    // `slow`: nothing found after a while (self: Wireless debugging is off, or its pairing screen is shut).
+    // `held`: self only, a code typed into the notification before the pairing service was found.
+    data class Choosing(val seen: List<Pair<ServiceRef, ServiceRef?>>, val slow: Boolean = false, val held: String? = null) : PhoneConnectState
     data class NeedsCode(val device: String, val pairing: ServiceRef, val connect: ServiceRef?, val self: Boolean) : PhoneConnectState
     data object Pairing : PhoneConnectState
     data class Failed(val fail: PairFail, val reason: String?, val pairing: ServiceRef, val connect: ServiceRef?) : PhoneConnectState
@@ -35,6 +37,7 @@ class PhoneConnectMachine(
 ) : Machine<PhoneConnectState, PhoneConnectIntent, Nothing>(PhoneConnectState.Choosing(emptyList()), scope) {
 
     private data class Seen(val pairing: ServiceRef, val connect: ServiceRef?)
+    private data object Slow
     private data class Finished(val outcome: PairOutcome, val pairing: ServiceRef, val connect: ServiceRef?)
 
     init {
@@ -45,11 +48,12 @@ class PhoneConnectMachine(
                 if (!self || p.host in ownHosts()) send(Seen(p, tv.connectService))
             }
         }
+        scope.launch { kotlinx.coroutines.delay(SLOW_MS); send(Slow) }
     }
 
     override fun reduce(state: PhoneConnectState, event: Any): PhoneConnectState = when (event) {
         is Seen -> when (state) {
-            is PhoneConnectState.Choosing -> if (self) PhoneConnectState.NeedsCode("This phone", event.pairing, event.connect, true)
+            is PhoneConnectState.Choosing -> if (self) { if (state.held != null) PhoneConnectState.Pairing else PhoneConnectState.NeedsCode("This phone", event.pairing, event.connect, true) }
                 else state.copy(seen = state.seen.filterNot { it.first.name == event.pairing.name } + (event.pairing to event.connect))
             // Each "Pair with code" dialog opens a new port, and mDNS may report an older one first: follow the newest.
             is PhoneConnectState.NeedsCode -> if (event.pairing.name == state.pairing.name) state.copy(pairing = event.pairing, connect = event.connect ?: state.connect) else state
@@ -57,7 +61,13 @@ class PhoneConnectMachine(
             else -> state
         }
         is PhoneConnectIntent.Pick -> PhoneConnectState.NeedsCode(event.pairing.name, event.pairing, event.connect, self)
-        is PhoneConnectIntent.Code -> if (state is PhoneConnectState.NeedsCode) PhoneConnectState.Pairing else state
+        // Self: the code may come from the notification before mDNS has found the pairing service; keep it.
+        is PhoneConnectIntent.Code -> when {
+            state is PhoneConnectState.NeedsCode -> PhoneConnectState.Pairing
+            self && state is PhoneConnectState.Choosing -> state.copy(held = event.code.trim())
+            else -> state
+        }
+        Slow -> if (state is PhoneConnectState.Choosing && state.seen.isEmpty()) state.copy(slow = true) else state
         PhoneConnectIntent.Retry -> if (state is PhoneConnectState.Failed) PhoneConnectState.NeedsCode(state.pairing.name, state.pairing, state.connect, self) else state
         is Finished -> when (val o = event.outcome) {
             is PairOutcome.Saved -> PhoneConnectState.Done(o.phone.id)
@@ -68,9 +78,14 @@ class PhoneConnectMachine(
     }
 
     override fun handle(event: Any, before: PhoneConnectState, after: PhoneConnectState) {
-        if (event is PhoneConnectIntent.Code && before is PhoneConnectState.NeedsCode) scope.launch {
-            val o = attempt { access.pairAndSave(before.pairing, before.connect, event.code.trim(), self) }.getOrElse { PairOutcome.Failed(it.javaClass.simpleName) }
-            send(Finished(o, before.pairing, before.connect))
-        }
+        if (event is PhoneConnectIntent.Code && before is PhoneConnectState.NeedsCode) pair(before.pairing, before.connect, event.code.trim())
+        if (event is Seen && before is PhoneConnectState.Choosing && before.held != null && after is PhoneConnectState.Pairing) pair(event.pairing, event.connect, before.held)
     }
+
+    private fun pair(pairing: ServiceRef, connect: ServiceRef?, code: String) = scope.launch {
+        val o = attempt { access.pairAndSave(pairing, connect, code, self) }.getOrElse { PairOutcome.Failed(it.javaClass.simpleName) }
+        send(Finished(o, pairing, connect))
+    }
+
+    companion object { const val SLOW_MS = 20_000L }
 }

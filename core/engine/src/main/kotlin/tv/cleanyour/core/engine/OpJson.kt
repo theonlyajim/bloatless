@@ -87,7 +87,7 @@ object OpJson {
             is Op.AccessibilityRemove -> { put("v", "accessibility_remove"); if (op.expected != null) put("expected", op.expected); put("component", op.component.flat); put("offIfEmpty", op.offIfEmpty) }
             is Op.ArmHelperWatchdog -> { put("v", "arm_helper_watchdog"); put("component", op.component.flat); put("seconds", op.seconds); put("token", op.token.value); put("offIfEmpty", op.offIfEmpty) }
             is Op.AppOpAllow -> { put("v", "app_op_allow"); put("pkg", op.pkg.value); put("appOp", op.appOp.name) }
-            is Op.SetAppOp -> { put("v", "set_app_op"); put("pkg", op.pkg.value); put("appOp", op.appOp.name); put("mode", op.mode.name) }
+            is Op.SetAppOp -> { put("v", "set_app_op"); put("pkg", op.pkg.value); put("appOp", op.appOp.name); put("mode", op.mode.name); if (op.permission) put("perm", "yes") }
             is Op.RemoveUserApp -> { put("v", "remove_user_app"); put("pkg", op.pkg.value) }
         }
     }
@@ -133,7 +133,8 @@ object OpJson {
         "accessibility_remove" -> Op.AccessibilityRemove(o.optStr("expected"), component(o.str("component")), o.bool("offIfEmpty"))
         "arm_helper_watchdog" -> Op.ArmHelperWatchdog(component(o.str("component")), o.int("seconds"), RunToken(o.str("token")), o.bool("offIfEmpty"))
         "app_op_allow" -> Op.AppOpAllow(pkg(o.str("pkg")), AppOpName.valueOf(o.str("appOp")))
-        "set_app_op" -> Op.SetAppOp(pkg(o.str("pkg")), AppOpName.valueOf(o.str("appOp")), tv.cleanyour.core.model.AppOpMode.valueOf(o.str("mode")))
+        "set_app_op" -> Op.SetAppOp(pkg(o.str("pkg")), AppOpName.valueOf(o.str("appOp")), tv.cleanyour.core.model.AppOpMode.valueOf(o.str("mode")),
+            permission = (o["perm"] as? kotlinx.serialization.json.JsonPrimitive)?.content == "yes")
         "remove_user_app" -> Op.RemoveUserApp(pkg(o.str("pkg")))
         else -> throw IllegalArgumentException("unknown op verb $v")
     }

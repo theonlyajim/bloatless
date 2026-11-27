@@ -1,0 +1,1594 @@
+== PACKAGES
+package:/data/app/~~Rh81TsyOfMlt5rRAJjDYdA==/com.ajim.bloatless-UqFpIRgVv3po8RRrg1Srpg==/base.apk=com.ajim.bloatless  installer=null uid:10209
+package:/data/app/~~3YIFUralCrlc_RbegKg4Vg==/com.gathin.tvhome-CKlXHAMuPWGRDSVHkpZZxg==/base.apk=com.gathin.tvhome  installer=null uid:10207
+== LAUNCHER
+20 activities found:
+  Activity #0:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+    com.android.camera2/com.android.camera.CameraLauncher
+  Activity #1:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+    com.android.chrome/com.google.android.apps.chrome.Main
+  Activity #2:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+    com.android.settings/.Settings
+  Activity #3:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+    com.google.android.apps.docs/.app.NewMainProxyActivity
+  Activity #4:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+    com.google.android.apps.maps/com.google.android.maps.MapsActivity
+  Activity #5:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+    com.google.android.apps.messaging/.ui.ConversationListActivity
+  Activity #6:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+    com.google.android.apps.photos/.home.HomeActivity
+  Activity #7:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+    com.google.android.apps.youtube.music/.activities.MusicActivity
+  Activity #8:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+    com.google.android.calendar/com.android.calendar.AllInOneActivity
+  Activity #9:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+    com.google.android.contacts/com.android.contacts.activities.PeopleActivity
+  Activity #10:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+    com.google.android.deskclock/com.android.deskclock.DeskClock
+  Activity #11:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+    com.google.android.dialer/.extensions.GoogleDialtactsActivity
+  Activity #12:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+    com.google.android.gm/.ConversationListActivityGmail
+  Activity #13:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+    com.google.android.youtube/.app.honeycomb.Shell$HomeActivity
+  Activity #14:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+    com.android.stk/.StkMain
+  Activity #15:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+    com.google.android.apps.safetyhub/.LauncherActivity
+  Activity #16:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+    com.google.android.documentsui/com.android.documentsui.LauncherActivity
+  Activity #17:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+    com.google.android.googlequicksearchbox/.VoiceSearchActivity
+  Activity #18:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+    com.google.android.googlequicksearchbox/.SearchActivity
+  Activity #19:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+    com.ajim.bloatless/tv.cleanyour.app.MainActivity
+== APPOPS
+-- SYSTEM_ALERT_WINDOW allow
+com.google.android.odad
+com.google.android.dialer
+com.google.android.googlequicksearchbox
+com.gathin.tvhome
+-- REQUEST_INSTALL_PACKAGES allow
+No operations.
+-- POST_NOTIFICATION ignore
+== DETAILS
+  Package [com.google.android.networkstack.tethering] (24493ef):
+    User 0: ceDataInode=344066 deDataInode=49245 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.cts.priv.ctsshim] (ee3a0bf):
+    User 0: ceDataInode=344069 deDataInode=49248 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.youtube] (211c23a):
+    User 0: ceDataInode=344072 deDataInode=49251 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=false enabled=1 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.internal.display.cutout.emulation.corner] (e8712e1):
+    User 0: ceDataInode=344075 deDataInode=49254 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.ext.services] (63ebcf4):
+    User 0: ceDataInode=344078 deDataInode=49164 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.internal.display.cutout.emulation.double] (746f063):
+    User 0: ceDataInode=344081 deDataInode=49257 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.providers.telephony] (ffdfc30):
+    User 0: ceDataInode=344084 deDataInode=49167 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.dynsystem] (9f8578a):
+    User 0: ceDataInode=344087 deDataInode=49260 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.googlequicksearchbox] (87f2dea):
+    User 0: ceDataInode=344090 deDataInode=49263 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.cellbroadcastservice] (f4119c9):
+    User 0: ceDataInode=344093 deDataInode=49266 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.providers.calendar] (e3ab5cf):
+    User 0: ceDataInode=344096 deDataInode=49269 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.providers.media] (b392764):
+    User 0: ceDataInode=344099 deDataInode=49272 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.onetimeinitializer] (b5df590):
+    User 0: ceDataInode=344102 deDataInode=49275 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.ext.shared] (81886af):
+    User 0: ceDataInode=344105 deDataInode=49170 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.virtualmachine.res] (8d7bc34):
+    User 0: ceDataInode=344108 deDataInode=49278 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.wallpapercropper] (6b6e59a):
+    User 0: ceDataInode=344111 deDataInode=49281 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.federatedcompute] (32395c1):
+    User 0: ceDataInode=344114 deDataInode=49284 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.managedprovisioning.auto_generated_rro_product__] (63c554):
+    User 0: ceDataInode=344117 deDataInode=49287 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.carrierconfig.auto_generated_rro_vendor__] (3f7ecf7):
+    User 0: ceDataInode=344120 deDataInode=49290 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.server.deviceconfig.resources] (c7c5c43):
+    User 0: ceDataInode=344123 deDataInode=49173 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.systemui.emulation.pixel_3_xl] (b69973e):
+    User 0: ceDataInode=344126 deDataInode=49293 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_4_xl] (d039eb5):
+    User 0: ceDataInode=344129 deDataInode=49296 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_fold] (18149d8):
+    User 0: ceDataInode=344132 deDataInode=49299 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.providers.telephony.auto_generated_characteristics_rro] (81ffd97):
+    User 0: ceDataInode=344135 deDataInode=49302 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.simappdialog.auto_generated_rro_product__] (69857a2):
+    User 0: ceDataInode=344138 deDataInode=49305 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.externalstorage] (b2f1569):
+    User 0: ceDataInode=344141 deDataInode=49308 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.htmlviewer] (74c671c):
+    User 0: ceDataInode=344144 deDataInode=49311 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.companiondevicemanager] (f575163):
+    User 0: ceDataInode=344147 deDataInode=49314 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.mms.service] (2844de2):
+    User 0: ceDataInode=344150 deDataInode=49176 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.providers.downloads] (cae6dcd):
+    User 0: ceDataInode=344153 deDataInode=49317 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.overlay.largescreenconfig] (46d9eab):
+    User 0: ceDataInode=344156 deDataInode=49320 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.health.connect.backuprestore] (289eac6):
+    User 0: ceDataInode=344159 deDataInode=49323 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.systemui.auto_generated_rro_product__] (d9e8ddd):
+    User 0: ceDataInode=344162 deDataInode=49326 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.apps.messaging] (d35c120):
+    User 0: ceDataInode=344165 deDataInode=49329 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.soundpicker] (479337f):
+    User 0: ceDataInode=344168 deDataInode=49332 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.marvin.talkbackoverlay] (789d4aa):
+    User 0: ceDataInode=344171 deDataInode=49335 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.configupdater] (aa65c11):
+    User 0: ceDataInode=344174 deDataInode=49338 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.internal.emulation.pixel_3a_xl] (e8cbbe4):
+    User 0: ceDataInode=344177 deDataInode=49341 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.emulation.pixel_6_pro] (8d47013):
+    User 0: ceDataInode=344180 deDataInode=49344 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.emulation.pixel_7_pro] (cc594e):
+    User 0: ceDataInode=344183 deDataInode=49347 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.emulation.pixel_8_pro] (42a9405):
+    User 0: ceDataInode=344186 deDataInode=49350 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.emulation.pixel_9_pro] (4437b68):
+    User 0: ceDataInode=344189 deDataInode=49353 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.providers.media.module] (4cff407):
+    User 0: ceDataInode=344192 deDataInode=49356 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.internal.emulation.pixel_3a] (b22c867):
+    User 0: ceDataInode=344195 deDataInode=49359 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.emulation.pixel_4a] (79a2573):
+    User 0: ceDataInode=344198 deDataInode=49362 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.emulation.pixel_6a] (c127cb2):
+    User 0: ceDataInode=344201 deDataInode=49365 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.emulation.pixel_7a] (b8ef072):
+    User 0: ceDataInode=344204 deDataInode=49368 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.emulation.pixel_8a] (69309b9):
+    User 0: ceDataInode=344207 deDataInode=49371 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.overlay.googlewebview] (4895cff):
+    User 0: ceDataInode=344210 deDataInode=49374 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.apps.safetyhub] (772e3ac):
+    User 0: ceDataInode=344213 deDataInode=49377 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.systemui.plugin.globalactions.wallet] (56d707b):
+    User 0: ceDataInode=344216 deDataInode=49380 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.providers.downloads.ui] (41355d0):
+    User 0: ceDataInode=344219 deDataInode=49383 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.hotspot2.osulogin] (6bbfc44):
+    User 0: ceDataInode=344222 deDataInode=49386 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.vending] (46373f3):
+    User 0: ceDataInode=344225 deDataInode=49389 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=1 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.pacprocessor] (82296ae):
+    User 0: ceDataInode=344228 deDataInode=49392 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.simappdialog] (11678e5):
+    User 0: ceDataInode=344231 deDataInode=49395 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.adservices.api] (4931f30):
+    User 0: ceDataInode=344234 deDataInode=49398 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.internal.display.cutout.emulation.hole] (480cdc8):
+    User 0: ceDataInode=344237 deDataInode=49401 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.display.cutout.emulation.tall] (7dc8647):
+    User 0: ceDataInode=344240 deDataInode=49404 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.certinstaller] (9363c12):
+    User 0: ceDataInode=344243 deDataInode=49407 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.carrierconfig] (343d899):
+    User 0: ceDataInode=344246 deDataInode=49410 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.marvin.talkback] (bc1a80c):
+    User 0: ceDataInode=344249 deDataInode=49413 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.internal.systemui.navbar.threebutton] (c34c85b):
+    User 0: ceDataInode=344252 deDataInode=49416 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [android] (4e856df):
+    User 0: ceDataInode=344255 deDataInode=49179 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.camera2] (8d2eca4):
+    User 0: ceDataInode=344258 deDataInode=49419 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.internal.ranchu.commonoverlay] (601e7d3):
+    User 0: ceDataInode=344261 deDataInode=49422 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.sdksandbox] (ea3040e):
+    User 0: ceDataInode=0 deDataInode=0 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.egg] (2164dc5):
+    User 0: ceDataInode=344264 deDataInode=49425 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.mtp] (5476682):
+    User 0: ceDataInode=344267 deDataInode=49428 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.nfc] (9d743da):
+    User 0: ceDataInode=344270 deDataInode=49431 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=2 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.ons] (f1b30a9):
+    User 0: ceDataInode=344273 deDataInode=49182 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.stk] (dc3573):
+    User 0: ceDataInode=344276 deDataInode=49434 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.backupconfirm] (4c59779):
+    User 0: ceDataInode=344279 deDataInode=49437 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.auto_generated_rro_vendor__] (ba980ca):
+    User 0: ceDataInode=344282 deDataInode=49440 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.deskclock] (80a1c6c):
+    User 0: ceDataInode=344285 deDataInode=49443 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.internal.systemui.navbar.twobutton] (3c5903b):
+    User 0: ceDataInode=344288 deDataInode=49446 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.as] (46d7596):
+    User 0: ceDataInode=344291 deDataInode=49449 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.gm] (237046c):
+    User 0: ceDataInode=344294 deDataInode=49452 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.systemui.accessibility.accessibilitymenu] (1b983ef):
+    User 0: ceDataInode=344297 deDataInode=49455 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.permissioncontroller] (50072ed):
+    User 0: ceDataInode=344300 deDataInode=49185 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.systemui.emulation.pixel_3] (2747570):
+    User 0: ceDataInode=344303 deDataInode=49458 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_4] (149700f):
+    User 0: ceDataInode=344306 deDataInode=49461 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_5] (58e667a):
+    User 0: ceDataInode=344309 deDataInode=49464 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_6] (1863421):
+    User 0: ceDataInode=344312 deDataInode=49467 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_7] (d4c3f34):
+    User 0: ceDataInode=344315 deDataInode=49470 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_8] (8bb07a3):
+    User 0: ceDataInode=344318 deDataInode=49473 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_9] (773421e):
+    User 0: ceDataInode=344321 deDataInode=49476 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.emulator.radio.config] (8b5ef15):
+    User 0: ceDataInode=344324 deDataInode=49479 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.bluetooth] (b75c3a6):
+    User 0: ceDataInode=344327 deDataInode=49482 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.providers.settings] (24042d7):
+    User 0: ceDataInode=344330 deDataInode=49188 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.sharedstoragebackup] (7f5ebcd):
+    User 0: ceDataInode=344333 deDataInode=49485 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.printspooler] (4276bd0):
+    User 0: ceDataInode=344336 deDataInode=49488 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.connectivity.resources.goldfish.overlay] (ea021ef):
+    User 0: ceDataInode=344339 deDataInode=49491 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.dreams.basic] (fe2cfeb):
+    User 0: ceDataInode=344342 deDataInode=49494 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.networkstack.tethering.emulator] (2456da7):
+    User 0: ceDataInode=344345 deDataInode=49497 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.providers.settings.auto_generated_rro_product__] (8daa9da):
+    User 0: ceDataInode=344348 deDataInode=49500 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.as.oss] (dcc5701):
+    User 0: ceDataInode=344351 deDataInode=49503 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.se] (bf0800b):
+    User 0: ceDataInode=344354 deDataInode=49506 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.inputdevices] (df1f2c):
+    User 0: ceDataInode=344357 deDataInode=49191 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.traceur.auto_generated_rro_product__] (f1be539):
+    User 0: ceDataInode=344360 deDataInode=49509 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.apps.wellbeing] (a0df66e):
+    User 0: ceDataInode=344363 deDataInode=49512 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.internal.emulation.pixel_9_pro_fold] (ee8152c):
+    User 0: ceDataInode=344366 deDataInode=49515 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.devicelockcontroller] (7236ffb):
+    User 0: ceDataInode=344369 deDataInode=49518 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=2 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.dialer] (6dda856):
+    User 0: ceDataInode=344372 deDataInode=49194 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.bips] (b5954ad):
+    User 0: ceDataInode=344375 deDataInode=49521 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.emulation.pixel_3] (fd51230):
+    User 0: ceDataInode=344378 deDataInode=49524 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.emulation.pixel_4] (37543cf):
+    User 0: ceDataInode=344381 deDataInode=49527 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.emulation.pixel_5] (2cc1d3a):
+    User 0: ceDataInode=344384 deDataInode=49530 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.emulation.pixel_6] (c1d69e1):
+    User 0: ceDataInode=344387 deDataInode=49533 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.emulation.pixel_7] (46e3ff4):
+    User 0: ceDataInode=344390 deDataInode=49536 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.emulation.pixel_8] (a128f63):
+    User 0: ceDataInode=344393 deDataInode=49539 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.emulation.pixel_9] (ac73cde):
+    User 0: ceDataInode=344396 deDataInode=49542 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.captiveportallogin] (c697ac8):
+    User 0: ceDataInode=344399 deDataInode=49545 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [android.auto_generated_characteristics_rro] (efb38d5):
+    User 0: ceDataInode=344402 deDataInode=49548 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.appsearch.apk] (c60c278):
+    User 0: ceDataInode=344405 deDataInode=49551 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.musicfx] (ad5c6b7):
+    User 0: ceDataInode=344408 deDataInode=49554 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.apps.docs] (5730b42):
+    User 0: ceDataInode=344411 deDataInode=49557 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.apps.maps] (fec0ee8):
+    User 0: ceDataInode=344414 deDataInode=49560 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=false enabled=1 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.modulemetadata] (a907dbc):
+    User 0: ceDataInode=344417 deDataInode=49563 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.internal.display.cutout.emulation.emu01] (4f1dcb):
+    User 0: ceDataInode=344420 deDataInode=49566 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.avatarpicker] (4f44c66):
+    User 0: ceDataInode=344423 deDataInode=49569 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.markup] (da713fd):
+    User 0: ceDataInode=344426 deDataInode=49572 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.cellbroadcastreceiver] (35c15c0):
+    User 0: ceDataInode=344429 deDataInode=49575 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.webview] (5d8889f):
+    User 0: ceDataInode=344432 deDataInode=49578 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.networkstack] (f0968ce):
+    User 0: ceDataInode=344435 deDataInode=49197 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.rkpdapp] (314844a):
+    User 0: ceDataInode=344438 deDataInode=49581 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.contacts] (f1b5ca2):
+    User 0: ceDataInode=344441 deDataInode=49584 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.server.telecom] (d07a17e):
+    User 0: ceDataInode=344444 deDataInode=49200 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.keychain] (2456471):
+    User 0: ceDataInode=344447 deDataInode=49587 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.server.telecom.auto_generated_rro_product__] (f4cec97):
+    User 0: ceDataInode=344450 deDataInode=49590 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.phone.auto_generated_characteristics_rro] (be152a2):
+    User 0: ceDataInode=344453 deDataInode=49593 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.overlay.googleconfig] (a98206a):
+    User 0: ceDataInode=344456 deDataInode=49596 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.chrome] (1acbe04):
+    User 0: ceDataInode=344459 deDataInode=49599 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.bips.auto_generated_rro_product__] (f1c8c69):
+    User 0: ceDataInode=344462 deDataInode=49602 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.packageinstaller] (c958a1c):
+    User 0: ceDataInode=344465 deDataInode=49605 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.apps.customization.pixel] (dd75dab):
+    User 0: ceDataInode=344468 deDataInode=49608 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.gms] (54a03e1):
+    User 0: ceDataInode=344471 deDataInode=49611 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.gsf] (b2511e7):
+    User 0: ceDataInode=344474 deDataInode=49614 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.tag] (c31781a):
+    User 0: ceDataInode=344477 deDataInode=49617 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.tts] (217d723):
+    User 0: ceDataInode=344480 deDataInode=49620 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.overlay.permissioncontroller] (c6dc9a3):
+    User 0: ceDataInode=344483 deDataInode=49623 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.googlesdksetup] (ff3f79e):
+    User 0: ceDataInode=344486 deDataInode=49626 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.calllogbackup] (f2a7432):
+    User 0: ceDataInode=344489 deDataInode=49629 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.partnersetup] (804295):
+    User 0: ceDataInode=344492 deDataInode=49632 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.cameraextensions] (559a738):
+    User 0: ceDataInode=344495 deDataInode=49635 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.apps.wallpaper.nexus] (c8c8277):
+    User 0: ceDataInode=344498 deDataInode=49638 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.localtransport] (30427c4):
+    User 0: ceDataInode=344501 deDataInode=49641 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.apps.nexuslauncher] (9ae2550):
+    User 0: ceDataInode=344504 deDataInode=49644 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.carrierdefaultapp] (a9b496f):
+    User 0: ceDataInode=344510 deDataInode=49647 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.credentialmanager] (80ce314):
+    User 0: ceDataInode=344513 deDataInode=49650 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.theme.font.notoserifsource] (bef975a):
+    User 0: ceDataInode=344516 deDataInode=49653 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.DeviceAsWebcam] (c8c6256):
+    User 0: ceDataInode=344519 deDataInode=49203 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.proxyhandler] (5ecf767):
+    User 0: ceDataInode=344522 deDataInode=49206 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.safetycenter.resources] (a89b7b2):
+    User 0: ceDataInode=344525 deDataInode=49209 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.internal.display.cutout.emulation.waterfall] (f33c0b9):
+    User 0: ceDataInode=344528 deDataInode=49656 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.intentresolver] (27846ac):
+    User 0: ceDataInode=344531 deDataInode=49212 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.systemui.navbar.transparent] (bf06f7b):
+    User 0: ceDataInode=344534 deDataInode=49659 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.providers.contactkeys] (9c70739):
+    User 0: ceDataInode=344537 deDataInode=49662 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.connectivity.resources] (aaabf44):
+    User 0: ceDataInode=344540 deDataInode=49215 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.providers.contacts.auto_generated_rro_product__] (a6752f3):
+    User 0: ceDataInode=344543 deDataInode=49665 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.feedback] (3a341ae):
+    User 0: ceDataInode=344546 deDataInode=49668 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.printservice.recommendation] (d4f7b62):
+    User 0: ceDataInode=344549 deDataInode=49671 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.apps.photos] (fa35fe5):
+    User 0: ceDataInode=344552 deDataInode=49674 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.calendar] (61ffefc):
+    User 0: ceDataInode=344555 deDataInode=49677 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.managedprovisioning] (2c420c8):
+    User 0: ceDataInode=344558 deDataInode=49680 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.soundpicker] (b2e7193):
+    User 0: ceDataInode=344561 deDataInode=49683 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.documentsui] (566a69d):
+    User 0: ceDataInode=344564 deDataInode=49218 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_3a_xl] (59c40e0):
+    User 0: ceDataInode=344567 deDataInode=49686 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_6_pro] (b82863f):
+    User 0: ceDataInode=344570 deDataInode=49689 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_7_pro] (1a6566a):
+    User 0: ceDataInode=344573 deDataInode=49692 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_8_pro] (ad718d1):
+    User 0: ceDataInode=344576 deDataInode=57347 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_9_pro] (ae7a5cf):
+    User 0: ceDataInode=344579 deDataInode=57350 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.ajim.bloatless] (55f2fa4):
+    User 0: ceDataInode=344671 deDataInode=49740 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-26 10:06:18
+  Package [com.google.mainline.telemetry] (d6146d3):
+    User 0: ceDataInode=344582 deDataInode=57353 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.carrierconfig.auto_generated_rro_product__] (1d52f0e):
+    User 0: ceDataInode=344585 deDataInode=57356 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.emulator.multidisplay] (8b50218):
+    User 0: ceDataInode=344588 deDataInode=57359 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.devicediagnostics.auto_generated_rro_product__] (e681bca):
+    User 0: ceDataInode=344591 deDataInode=57362 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.devicediagnostics] (b22b4c5):
+    User 0: ceDataInode=344594 deDataInode=57365 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.overlay.largescreensettingsprovider] (77fa328):
+    User 0: ceDataInode=344597 deDataInode=57368 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.gathin.tvhome] (a9be327):
+    User 0: ceDataInode=344694 deDataInode=66132 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-27 01:01:28
+  Package [com.android.providers.partnerbookmarks] (c176672):
+    User 0: ceDataInode=344600 deDataInode=57371 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.role.notes.enabled] (8754e79):
+    User 0: ceDataInode=344603 deDataInode=57374 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.wallpaper.livepicker] (8aa7f6c):
+    User 0: ceDataInode=344606 deDataInode=57377 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.providers.telephony.auto_generated_rro_product__] (4df8f3b):
+    User 0: ceDataInode=344609 deDataInode=57380 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.phone.auto_generated_rro_vendor__] (612c096):
+    User 0: ceDataInode=344612 deDataInode=57383 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.mainline.adservices] (f279ed):
+    User 0: ceDataInode=344615 deDataInode=57386 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.imsserviceentitlement] (cb76870):
+    User 0: ceDataInode=344618 deDataInode=57389 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.internal.emulation.pixel_9_pro_xl] (4133f0f):
+    User 0: ceDataInode=344621 deDataInode=57392 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.healthconnect.controller] (541c17a):
+    User 0: ceDataInode=352263 deDataInode=57395 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.gms.supervision] (1298b21):
+    User 0: ceDataInode=352266 deDataInode=57398 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=2 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.internal.emulation.pixel_2_xl] (cdefbe6):
+    User 0: ceDataInode=352269 deDataInode=57401 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.emulation.pixel_3_xl] (5c4700b):
+    User 0: ceDataInode=352272 deDataInode=57404 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.emulation.pixel_4_xl] (aacc234):
+    User 0: ceDataInode=352275 deDataInode=57407 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.emulation.pixel_fold] (52ba6a3):
+    User 0: ceDataInode=352278 deDataInode=57410 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.storagemanager] (ad7ad1e):
+    User 0: ceDataInode=352281 deDataInode=57413 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.bookmarkprovider] (c499615):
+    User 0: ceDataInode=352284 deDataInode=57416 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.overlay.pixelconfigcommon] (983b0b8):
+    User 0: ceDataInode=352287 deDataInode=57419 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.settings] (82581fb):
+    User 0: ceDataInode=352290 deDataInode=49221 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__] (77772cd):
+    User 0: ceDataInode=352293 deDataInode=57422 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_3a] (4dfded0):
+    User 0: ceDataInode=352296 deDataInode=57425 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_4a] (c7d70ef):
+    User 0: ceDataInode=352299 deDataInode=57428 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_6a] (f5784da):
+    User 0: ceDataInode=352302 deDataInode=57431 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_7a] (3e72e01):
+    User 0: ceDataInode=352305 deDataInode=57434 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_8a] (5bd6a94):
+    User 0: ceDataInode=352308 deDataInode=57437 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.settings.intelligence] (a793283):
+    User 0: ceDataInode=352311 deDataInode=57440 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.projection.gearhead] (f7eab5c):
+    User 0: ceDataInode=352314 deDataInode=57443 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.uwb.resources] (3bfc2f5):
+    User 0: ceDataInode=352317 deDataInode=49224 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.cts.ctsshim] (64d2e65):
+    User 0: ceDataInode=352320 deDataInode=57446 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.wifi.resources] (c70ffd7):
+    User 0: ceDataInode=352323 deDataInode=49227 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.wifi.dialog] (ac5eee2):
+    User 0: ceDataInode=352326 deDataInode=57449 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.telephony.satellite] (4be05a9):
+    User 0: ceDataInode=352329 deDataInode=57452 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.wallpaper] (d51550a):
+    User 0: ceDataInode=352332 deDataInode=57455 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.trichromelibrary_636771932] (10b445c):
+    User 0: ceDataInode=352335 deDataInode=57458 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.vpndialogs] (b1b0ceb):
+    User 0: ceDataInode=352338 deDataInode=57461 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.apps.wallpaper] (d5fde06):
+    User 0: ceDataInode=352341 deDataInode=57464 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.odad] (bc68a1d):
+    User 0: ceDataInode=352344 deDataInode=57467 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.phone] (27ad6ad):
+    User 0: ceDataInode=352347 deDataInode=49230 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.shell] (31d662e):
+    User 0: ceDataInode=352350 deDataInode=49233 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.wallpaperbackup] (e0ea7de):
+    User 0: ceDataInode=352353 deDataInode=57470 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.providers.blockednumber] (526e583):
+    User 0: ceDataInode=352356 deDataInode=57473 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.settings.auto_generated_rro_product__] (2fd06db):
+    User 0: ceDataInode=352359 deDataInode=57476 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.providers.userdictionary] (1cfd300):
+    User 0: ceDataInode=352362 deDataInode=57479 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_9_pro_xl] (69dd124):
+    User 0: ceDataInode=352365 deDataInode=57482 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.emergency] (a1db73a):
+    User 0: ceDataInode=352368 deDataInode=57485 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.companiondevicemanager.auto_generated_characteristics_rro] (41a2979):
+    User 0: ceDataInode=352371 deDataInode=57488 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.internal.systemui.navbar.gestural] (aa2c48e):
+    User 0: ceDataInode=352374 deDataInode=57491 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.location.fused] (287ddf5):
+    User 0: ceDataInode=352377 deDataInode=49236 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui] (e388985):
+    User 0: ceDataInode=352380 deDataInode=49239 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.ondevicepersonalization.services] (5e6d766):
+    User 0: ceDataInode=352383 deDataInode=57494 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.apps.youtube.music] (6375afd):
+    User 0: ceDataInode=352386 deDataInode=57497 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.bluetoothmidiservice] (f97007c):
+    User 0: ceDataInode=352389 deDataInode=57500 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.traceur] (8248c0):
+    User 0: ceDataInode=352392 deDataInode=57503 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.storagemanager.auto_generated_rro_product__] (dff7b74):
+    User 0: ceDataInode=352395 deDataInode=57506 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.cellbroadcastreceiver] (e56c6dd):
+    User 0: ceDataInode=352398 deDataInode=57509 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.phone.auto_generated_rro_product__] (64e979f):
+    User 0: ceDataInode=352401 deDataInode=57512 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.systemui.emulation.pixel_9_pro_fold] (c911f4a):
+    User 0: ceDataInode=352404 deDataInode=57515 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [android.auto_generated_rro_product__] (3bb9f31):
+    User 0: ceDataInode=352407 deDataInode=57518 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.android.bluetooth] (37d3901):
+    User 0: ceDataInode=352410 deDataInode=57521 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.android.providers.contacts] (503643d):
+    User 0: ceDataInode=352413 deDataInode=57524 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.inputmethod.latin] (ef64da2):
+    User 0: ceDataInode=352416 deDataInode=49242 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [android.auto_generated_rro_vendor__] (2d7a1be):
+    User 0: ceDataInode=352419 deDataInode=57527 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:02
+  Package [com.google.android.apps.restore] (4460369):
+    User 0: ceDataInode=352422 deDataInode=57530 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=2026-11-25 18:24:03
+  Package [com.google.android.webview] (14aad1c):
+    User 0: ceDataInode=0 deDataInode=0 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=1970-01-01 07:29:59
+  Package [com.android.chrome] (9a570b3):
+    User 0: ceDataInode=0 deDataInode=0 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=1970-01-01 07:29:59
+  Package [com.google.android.trichromelibrary_636771932] (e9d1cab):
+    User 0: ceDataInode=0 deDataInode=0 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      firstInstallTime=1970-01-01 07:29:59
+== NOTIFY
+  Uid 0:
+      POST_NOTIFICATION: mode=ignore
+  Uid 1041:
+      POST_NOTIFICATION: mode=ignore
+  Uid 1068:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a0:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a1:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a2:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a3:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a4:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a5:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a6:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a7:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a8:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a9:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a11:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a12:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a13:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a14:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a15:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a16:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a17:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a18:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a19:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a20:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a21:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a22:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a23:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a24:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a25:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a26:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a27:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a28:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a29:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a30:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a31:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a32:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a33:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a34:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a35:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a36:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a37:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a38:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a39:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a40:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a41:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a42:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a43:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a44:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a45:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a46:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a47:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a48:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a49:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a50:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a51:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a52:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a53:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a54:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a55:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a56:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a57:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a58:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a59:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a60:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a61:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a62:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a63:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a64:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a65:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a66:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a67:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a68:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a69:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a70:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a71:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a72:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a73:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a74:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a75:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a76:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a77:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a78:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a79:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a80:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a81:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a82:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a83:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a84:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a85:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a86:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a87:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a88:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a89:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a90:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a91:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a92:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a93:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a94:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a97:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a98:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a101:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a102:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a103:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a104:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a105:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a106:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a107:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a109:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a110:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a111:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a115:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a116:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a117:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a118:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a119:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a120:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a121:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a122:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a125:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a126:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a127:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a128:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a130:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a131:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a139:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a141:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a142:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a145:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a146:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a147:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a148:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a149:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a150:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a151:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a152:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a153:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a155:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a156:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a157:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a158:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a159:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a160:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a162:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a163:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a164:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a165:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a166:
+  Uid u0a167:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a168:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a169:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a170:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a171:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a172:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a173:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a174:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a175:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a176:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a178:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a180:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a182:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a183:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a184:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a185:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a186:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a188:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a189:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a190:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a191:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a192:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a193:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a194:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a195:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a198:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a199:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a200:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a201:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a203:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a204:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a205:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a206:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a207:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10000:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10001:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10002:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10003:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10004:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10005:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10006:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10007:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10008:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10009:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10010:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10011:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10012:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10013:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10014:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10015:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10016:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10017:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10018:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10019:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10020:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10021:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10022:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10023:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10024:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10025:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10026:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10027:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10028:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10029:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10030:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10031:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10032:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10033:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10034:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10035:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10036:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10037:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10038:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10039:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10040:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10041:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10042:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10043:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10044:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10045:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10046:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10047:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10048:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10049:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10050:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10051:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10052:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10053:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10054:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10055:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10056:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10057:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10058:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10059:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10060:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10061:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10062:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10063:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10064:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10065:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10066:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10067:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10068:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10069:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10070:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10071:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10072:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10073:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10074:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10075:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10076:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10077:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10078:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10079:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10080:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10081:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10082:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10083:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10084:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10085:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10086:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10087:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10088:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10089:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10090:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10091:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10092:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10093:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10094:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10095:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10096:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10097:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10098:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10099:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10100:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10101:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10102:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10103:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10104:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10105:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10106:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10107:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10108:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10109:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10110:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10111:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10112:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10113:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10114:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10115:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10116:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10117:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10118:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10119:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10120:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10121:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10122:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10123:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10124:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10125:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10126:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10127:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10128:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10129:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10130:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10131:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10132:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10133:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10134:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10135:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10136:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10137:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10138:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10139:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10140:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10141:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10142:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10143:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10144:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10145:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10146:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10147:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10148:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10149:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10150:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10151:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10152:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10153:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10154:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10155:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10156:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10157:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10158:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10159:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10160:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10161:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10162:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10163:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10164:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10165:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10166:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10167:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10168:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10169:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10170:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10171:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10172:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10173:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10174:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10175:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10176:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10177:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10178:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10179:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10180:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10181:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10182:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10183:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10184:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10185:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10186:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10187:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10188:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10189:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10190:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10191:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10192:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10193:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10194:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10195:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10196:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10197:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10198:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10199:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10200:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10201:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10202:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10203:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10204:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10205:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10206:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10207:
+      POST_NOTIFICATION: mode=ignore
+  Uid u0a10209:
+      POST_NOTIFICATION: mode=ignore
+== FIRSTBOOT
+      firstInstallTime=2026-11-25 18:24:02
+== TZ
++0800

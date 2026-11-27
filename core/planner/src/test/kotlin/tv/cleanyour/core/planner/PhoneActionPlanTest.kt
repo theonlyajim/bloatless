@@ -54,6 +54,14 @@ class PhoneActionPlanTest {
         assertEquals(listOf<Op>(Op.SetAppOp(game, AppOpName.POST_NOTIFICATION, AppOpMode.IGNORE)), plan(act(PhoneVerb.MUTE, listOf(game)), phone).steps.map { it.op })
     }
 
+    // 1.1.2 (field test): on Android 13+ mute also takes the notification permission away.
+    @Test fun muteOnAndroid13TakesThePermission() {
+        val p13 = phone.copy(facts = phone.facts.copy(sdk = 33))
+        assertEquals(listOf<Op>(Op.SetAppOp(game, AppOpName.POST_NOTIFICATION, AppOpMode.IGNORE, permission = true)), plan(act(PhoneVerb.MUTE, listOf(game)), p13).steps.map { it.op })
+        assertEquals(false, (plan(act(PhoneVerb.STOP_DRAWING, listOf(game), list = listOf(app(game, drawsOver = true))), p13).steps.single().op as Op.SetAppOp).permission, "only notifications")
+        assertEquals(false, (plan(act(PhoneVerb.MUTE, listOf(game)), phone.copy(facts = phone.facts.copy(sdk = 32))).steps.single().op as Op.SetAppOp).permission)
+    }
+
     @Test fun blockSideloadDeniesRequestInstallPackagesForTheAppsNamed() {
         val chrome = PackageName("com.android.chrome"); val wa = PackageName("com.whatsapp")
         val ops = plan(act(PhoneVerb.BLOCK_SIDELOAD, listOf(chrome, wa)), phone).steps.map { it.op }

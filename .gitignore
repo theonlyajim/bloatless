@@ -27,3 +27,6 @@ keystore.properties
 
 # apksigner v4 side files
 *.idsig
+
+# brainstorm mockups
+.superpowers/

@@ -9,6 +9,9 @@ import java.time.format.DateTimeFormatter
 // Bloatless 1.1.0 (phones): parsers for what Android 11+ prints for the phone reads (fixtures under
 // core/probe/src/test/resources/phone). Pure: AdbPhoneProbe runs the lines, these read the output.
 object PhoneParsers {
+    private val UID_LINE = Regex("^  Uid u(\\d+)a(\\d+):")
+    private val MUTED_MODE = Regex("POST_NOTIFICATION: mode=(ignore|deny)")
+    private val UID = Regex("\\buid:(\\d+)")
     private val PACKAGE_LINE = Regex("^package:(\\S+)=([A-Za-z][A-Za-z0-9_.]*)\\s+installer=(\\S+)")
     private val TIME = Regex("firstInstallTime=(\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2})")
     private val ENABLED = Regex("\\benabled=(\\d)")
@@ -31,7 +34,19 @@ object PhoneParsers {
         return out
     }
 
-    fun apps(packages: String, launcher: String, appops: String, details: String, firstBoot: String, tz: String): List<PhoneApp> {
+    // `notify`: `dumpsys appops --op POST_NOTIFICATION` cut to its "  Uid u0a166:" and "POST_NOTIFICATION: mode=…" lines.
+    fun mutedUids(notify: String): Set<Int> {
+        val out = HashSet<Int>(); var uid: Int? = null
+        for (l in notify.lines()) {
+            if (l.startsWith("  Uid ")) { uid = UID_LINE.find(l)?.let { m -> m.groupValues[1].toInt() * 100_000 + 10_000 + m.groupValues[2].toInt() }; continue }
+            if (MUTED_MODE.containsMatchIn(l)) uid?.let { out += it }
+        }
+        return out
+    }
+
+    fun apps(packages: String, launcher: String, appops: String, details: String, firstBoot: String, tz: String, notify: String = ""): List<PhoneApp> {
+        val mutedUids = mutedUids(notify)
+        val uidOf = packages.lines().mapNotNull { l -> PACKAGE_LINE.find(l.trim())?.let { m -> m.groupValues[2] to UID.find(l)?.groupValues?.get(1)?.toIntOrNull() } }.toMap()
         val visible = launcher.lines().map { it.trim() }.filter { '/' in it && ' ' !in it }.mapNotNull { pkgOrNull(it.substringBefore('/')) }.toSet()
         val ops = sections(appops).mapValues { (_, lines) -> lines.mapNotNull { pkgOrNull(it) }.toSet() }
         fun op(prefix: String) = ops.entries.firstOrNull { it.key.startsWith(prefix) }?.value.orEmpty()
@@ -48,7 +63,7 @@ object PhoneParsers {
                 pkg = pkg, label = null, installer = installer, firstInstallMs = first,
                 launcherVisible = pkg in visible, drawsOver = pkg in drawsOver, canInstallApps = pkg in installs,
                 preload = installer == null && first != null && boot != null && first - boot in 0..DAY_MS,
-                enabled = enabledCode <= 1, notificationsMuted = pkg in muted,
+                enabled = enabledCode <= 1, notificationsMuted = pkg in muted || uidOf[pkg.value]?.let { u -> u in mutedUids } == true,
             )
         }
     }

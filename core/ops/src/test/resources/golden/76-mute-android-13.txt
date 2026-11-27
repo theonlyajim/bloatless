@@ -1,0 +1,17 @@
+# Phones: an app muted on Android 13+, its notification permission taken away
+op: SetAppOp pkg=com.puzzle.jewel.block appOp=POST_NOTIFICATION mode=IGNORE permission=true
+privilege: PROFILE_STEP
+timeout_ms: 30000
+stdout_cap: 65536
+line: 'pm' 'revoke' '--user' '0' 'com.puzzle.jewel.block' 'android.permission.POST_NOTIFICATIONS'
+line: 'pm' 'set-permission-flags' '--user' '0' 'com.puzzle.jewel.block' 'android.permission.POST_NOTIFICATIONS' 'user-set' 'user-fixed'
+line: 'appops' 'set' '--user' '0' 'com.puzzle.jewel.block' 'POST_NOTIFICATION' 'ignore'
+line: 'appops' 'get' '--user' '0' 'com.puzzle.jewel.block' 'POST_NOTIFICATION'
+transfer: none
+verify: none
+prior: settingValue=default
+inverse: SetAppOp pkg=com.puzzle.jewel.block appOp=POST_NOTIFICATION mode=DEFAULT permission=true
+inverse_line: 'pm' 'clear-permission-flags' '--user' '0' 'com.puzzle.jewel.block' 'android.permission.POST_NOTIFICATIONS' 'user-set' 'user-fixed'
+inverse_line: 'pm' 'grant' '--user' '0' 'com.puzzle.jewel.block' 'android.permission.POST_NOTIFICATIONS'
+inverse_line: 'appops' 'set' '--user' '0' 'com.puzzle.jewel.block' 'POST_NOTIFICATION' 'default'
+inverse_line: 'appops' 'get' '--user' '0' 'com.puzzle.jewel.block' 'POST_NOTIFICATION'
