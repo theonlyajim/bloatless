@@ -1,0 +1,10 @@
+== SMS
+com.google.android.apps.messaging
+== DIALER
+com.google.android.dialer
+== HOME
+com.miui.home
+== ASSISTANT
+
+== IME
+com.swiftkey.keyboard/com.touchtype.KeyboardService

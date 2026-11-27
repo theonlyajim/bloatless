@@ -1,0 +1,2 @@
+package:/data/app/~~FpOfhgLT96AkEYjfpcmUFQ==/com.ajim.bloatless-6utLckGN6LbuHmutW1rUVw==/base.apk=com.ajim.bloatless  installer=null uid:10209
+package:/data/app/~~3YIFUralCrlc_RbegKg4Vg==/com.gathin.tvhome-CKlXHAMuPWGRDSVHkpZZxg==/base.apk=com.gathin.tvhome  installer=null uid:10207
