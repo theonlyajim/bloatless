@@ -2,6 +2,15 @@
 
 All notable changes to the app. Versions follow [semantic versioning](https://semver.org/).
 
+## Bloatless 1.3.0 (2026-11-27)
+- Brand extras ticks only clear junk now: ad and tracking services and partner apps (preinstalled games and
+  stubs). Apps you used in the last 30 days are never ticked and say "You use this". Brand apps, Google
+  extras and Android extras are listed for you to tick yourself (a tester's bokeh camera and screen recorder
+  were ticked in 1.2.0).
+- Another phone: pair by scanning a QR code with "Pair device with QR code", no 6 digits to type.
+- This phone: "Open Wireless debugging" opens Developer options at the Wireless debugging row, with
+  clearer steps.
+
 ## Bloatless 1.2.0 (2026-11-27)
 
 ### Brand extras on phones

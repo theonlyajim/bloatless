@@ -332,7 +332,12 @@ fun AppRoot(graph: AppGraph, start: Dest, onExit: () -> Unit) {
                     LaunchedEffect(state) { (state as? tv.cleanyour.core.flows.PhoneConnectState.Done)?.let { d -> backStack.removeAt(backStack.lastIndex); go("phone/${d.id.value}") } }
                     tv.cleanyour.feature.phone.PhoneConnectScreen(state, key.self, m::dispatch, onBack = { go("back") },
                         onOpenDeveloperOptions = {
-                            runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                            // 1.3.0: Developer options with the Wireless debugging row highlighted (Settings' search
+                            // highlight extras; a Settings that ignores them just opens Developer options).
+                            val key = "toggle_adb_wireless"
+                            runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                .putExtra(":settings:fragment_args_key", key)
+                                .putExtra(":settings:show_fragment_args", android.os.Bundle().apply { putString(":settings:fragment_args_key", key) })) }
                                 .recoverCatching { context.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                         })
                 }

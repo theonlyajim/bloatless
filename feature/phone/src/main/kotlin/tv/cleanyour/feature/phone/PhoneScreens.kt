@@ -5,6 +5,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import tv.cleanyour.core.planner.ExtraSection
 import tv.cleanyour.core.spec.ExtraGroup
 import tv.cleanyour.ui.design.component.LinkRow
@@ -119,6 +121,8 @@ fun PhoneConnectScreen(state: PhoneConnectState, self: Boolean, onIntent: (Phone
             PhoneConnectState.Pairing -> PrimaryButton(stringResource(R.string.connect_pairing), {}, loading = true, enabled = false)
             is PhoneConnectState.Failed -> PrimaryButton(stringResource(R.string.connect_retry), { code = ""; onIntent(PhoneConnectIntent.Retry) })
             is PhoneConnectState.Choosing -> if (self) SecondaryButton(stringResource(R.string.connect_open_dev), onOpenDeveloperOptions)
+                else SecondaryButton(stringResource(R.string.connect_use_qr), { onIntent(PhoneConnectIntent.UseQr) })
+            is PhoneConnectState.ShowingQr -> SecondaryButton(stringResource(R.string.connect_use_code), { onIntent(PhoneConnectIntent.UseCode) })
             else -> {}
         }
     }) {
@@ -147,7 +151,32 @@ fun PhoneConnectScreen(state: PhoneConnectState, self: Boolean, onIntent: (Phone
                 Text(stringResource(R.string.connect_xiaomi), style = CytTheme.type.bodySmall, color = CytTheme.colors.textTertiary, modifier = Modifier.padding(top = 8.dp, start = 4.dp))
             }
             is PhoneConnectState.Done -> Spinner()
+            is PhoneConnectState.ShowingQr -> {
+                Lead(stringResource(R.string.connect_qr_lead), Modifier.padding(top = 12.dp, bottom = 12.dp))
+                QrImage(state.payload, Modifier.padding(vertical = 8.dp).align(androidx.compose.ui.Alignment.CenterHorizontally))
+                ListGroup(Modifier.padding(top = 12.dp)) {
+                    listOf(R.string.connect_step1, R.string.connect_step2, R.string.connect_qr_step3).forEachIndexed { i, s ->
+                        if (i > 0) ListDivider()
+                        ListRow(stringResource(s), leading = { IconTile(CytIcons.Circle) }, value = "${i + 1}")
+                    }
+                }
+            }
         }
+    }
+}
+
+// 1.3.0: the QR code for Settings' "Pair device with QR code", dark modules on white with a quiet zone
+// (scanners need the contrast whatever the theme).
+@Composable
+private fun QrImage(payload: String, modifier: Modifier = Modifier) {
+    val qr = remember(payload) { io.nayuki.qrcodegen.QrCode.encodeText(payload, io.nayuki.qrcodegen.QrCode.Ecc.MEDIUM) }
+    androidx.compose.foundation.Canvas(modifier.size(240.dp).background(androidx.compose.ui.graphics.Color.White).semantics { contentDescription = "QR code" }) {
+        val quiet = 4
+        // Whole pixels per module, centred, so no hairline gaps between modules (they upset some scanners).
+        val cell = kotlin.math.floor(size.minDimension / (qr.size + 2 * quiet))
+        val origin = (size.minDimension - cell * qr.size) / 2
+        for (y in 0 until qr.size) for (x in 0 until qr.size) if (qr.getModule(x, y))
+            drawRect(androidx.compose.ui.graphics.Color.Black, androidx.compose.ui.geometry.Offset(origin + x * cell, origin + y * cell), androidx.compose.ui.geometry.Size(cell + 0.5f, cell + 0.5f))
     }
 }
 

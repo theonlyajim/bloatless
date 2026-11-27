@@ -67,6 +67,7 @@ object PhoneShots {
         Shot("connect_choose") { PhoneConnectScreen(PhoneConnectState.Choosing(listOf(pairing to null)), self = false, onIntent = {}, onBack = {}) },
         Shot("connect_code", 1000.dp) { PhoneConnectScreen(PhoneConnectState.NeedsCode("Phone Mak", pairing, null, false), self = false, onIntent = {}, onBack = {}) },
         Shot("connect_wrong_code", 1000.dp) { PhoneConnectScreen(PhoneConnectState.Failed(PairFail.WRONG_CODE, null, pairing, null), self = false, onIntent = {}, onBack = {}) },
+        Shot("connect_qr", 1100.dp) { PhoneConnectScreen(PhoneConnectState.ShowingQr("bloatless-k7m2p9", "x4hq8wr2nd6v"), self = false, onIntent = {}, onBack = {}) },
         Shot("connect_self", 1000.dp) { PhoneConnectScreen(PhoneConnectState.NeedsCode("This phone", pairing, null, true), self = true, onIntent = {}, onBack = {}) },
         Shot("phone_manage", 1000.dp) { PhoneManageScreen(manage, {}, {}) },
         Shot("phone_manage_xiaomi_note", 1000.dp) { PhoneManageScreen(manage.copy(securitySettingsNeeded = true), {}, {}) },

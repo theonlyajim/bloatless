@@ -18,6 +18,11 @@ sealed interface PhoneConnectState {
     data object Pairing : PhoneConnectState
     data class Failed(val fail: PairFail, val reason: String?, val pairing: ServiceRef, val connect: ServiceRef?) : PhoneConnectState
     data class Done(val id: TvId) : PhoneConnectState
+    // 1.3.0: another phone scans this with Settings' "Pair device with QR code"; it then publishes its
+    // pairing service under `name`, and Bloatless pairs with `password`.
+    data class ShowingQr(val name: String, val password: String) : PhoneConnectState {
+        val payload: String get() = "WIFI:T:ADB;S:$name;P:$password;;"
+    }
 }
 
 enum class PairFail { WRONG_CODE, FAILED }
@@ -26,6 +31,8 @@ sealed interface PhoneConnectIntent {
     data class Pick(val pairing: ServiceRef, val connect: ServiceRef?) : PhoneConnectIntent
     data class Code(val code: String) : PhoneConnectIntent
     data object Retry : PhoneConnectIntent
+    data object UseQr : PhoneConnectIntent     // 1.3.0: another phone only
+    data object UseCode : PhoneConnectIntent   // back from the QR code to the list and the 6 digits
 }
 
 class PhoneConnectMachine(
@@ -34,6 +41,8 @@ class PhoneConnectMachine(
     scope: CoroutineScope,
     private val self: Boolean,
     private val ownHosts: () -> Set<String> = { setOf("127.0.0.1") },
+    // Six letters or digits from a secure random source (the QR code's name and password).
+    private val random: () -> String = ::randomPart,
 ) : Machine<PhoneConnectState, PhoneConnectIntent, Nothing>(PhoneConnectState.Choosing(emptyList()), scope) {
 
     private data class Seen(val pairing: ServiceRef, val connect: ServiceRef?)
@@ -58,8 +67,11 @@ class PhoneConnectMachine(
             // Each "Pair with code" dialog opens a new port, and mDNS may report an older one first: follow the newest.
             is PhoneConnectState.NeedsCode -> if (event.pairing.name == state.pairing.name) state.copy(pairing = event.pairing, connect = event.connect ?: state.connect) else state
             is PhoneConnectState.Failed -> if (event.pairing.name == state.pairing.name) state.copy(pairing = event.pairing, connect = event.connect ?: state.connect) else state
+            is PhoneConnectState.ShowingQr -> if (event.pairing.name == state.name) PhoneConnectState.Pairing else state
             else -> state
         }
+        PhoneConnectIntent.UseQr -> if (!self && state is PhoneConnectState.Choosing) PhoneConnectState.ShowingQr("bloatless-${random()}", random() + random()) else state
+        PhoneConnectIntent.UseCode -> if (state is PhoneConnectState.ShowingQr) PhoneConnectState.Choosing(emptyList()) else state
         is PhoneConnectIntent.Pick -> PhoneConnectState.NeedsCode(event.pairing.name, event.pairing, event.connect, self)
         // Self: the code may come from the notification before mDNS has found the pairing service; keep it.
         is PhoneConnectIntent.Code -> when {
@@ -80,6 +92,7 @@ class PhoneConnectMachine(
     override fun handle(event: Any, before: PhoneConnectState, after: PhoneConnectState) {
         if (event is PhoneConnectIntent.Code && before is PhoneConnectState.NeedsCode) pair(before.pairing, before.connect, event.code.trim())
         if (event is Seen && before is PhoneConnectState.Choosing && before.held != null && after is PhoneConnectState.Pairing) pair(event.pairing, event.connect, before.held)
+        if (event is Seen && before is PhoneConnectState.ShowingQr && after is PhoneConnectState.Pairing) pair(event.pairing, event.connect, before.password)
     }
 
     private fun pair(pairing: ServiceRef, connect: ServiceRef?, code: String) = scope.launch {
@@ -89,3 +102,7 @@ class PhoneConnectMachine(
 
     companion object { const val SLOW_MS = 20_000L }
 }
+
+private val QR_CHARS = "abcdefghijkmnpqrstuvwxyz23456789"
+private val secure = java.security.SecureRandom()
+private fun randomPart(): String = String(CharArray(6) { QR_CHARS[secure.nextInt(QR_CHARS.length)] })

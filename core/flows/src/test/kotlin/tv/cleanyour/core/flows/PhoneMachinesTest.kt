@@ -105,6 +105,33 @@ class PhoneMachinesTest {
         assertEquals(true, assertIs<PhoneConnectState.Choosing>(m.state.value).slow, "after a while the screen tells the person what to check")
     }
 
+    // 1.3.0 (field test: the 6 digits are tedious): another phone can scan a QR code instead. Android's
+    // "Pair device with QR code" reads WIFI:T:ADB;S:<name>;P:<password>;; and then publishes its pairing
+    // service under that name; Bloatless pairs with the password.
+    @Test fun qrPairingFindsThePhoneByTheNameInTheCode() = runTest {
+        val (h, access) = harness()
+        val m = PhoneConnectMachine(access, h.discovery, backgroundScope, self = false, random = { "abc123" })
+        m.dispatch(PhoneConnectIntent.UseQr); settle()
+        val qr = assertIs<PhoneConnectState.ShowingQr>(m.state.value)
+        assertEquals("WIFI:T:ADB;S:bloatless-abc123;P:abc123abc123;;", qr.payload)
+        h.discovery.emit(DiscoveryEvent.Found(FoundTv("192.0.2.40", null, null, setOf(DiscoverySource.ADB_TLS_PAIRING), null, ServiceRef("adb-other", "192.0.2.40", 1), null, now)))
+        settle()
+        assertIs<PhoneConnectState.ShowingQr>(m.state.value, "another phone's pairing service is not ours")
+        h.discovery.emit(DiscoveryEvent.Found(FoundTv(HOST, null, null, setOf(DiscoverySource.ADB_TLS_PAIRING), null, ServiceRef("bloatless-abc123", HOST, 41000), connect, now)))
+        settle()
+        assertIs<PhoneConnectState.Done>(m.state.value)
+        m.dispatch(PhoneConnectIntent.UseCode); settle()
+        assertIs<PhoneConnectState.Done>(m.state.value, "nothing after Done")
+    }
+
+    @Test fun qrCanGoBackToTheCodeWay() = runTest {
+        val (h, access) = harness()
+        val m = PhoneConnectMachine(access, h.discovery, backgroundScope, self = false, random = { "abc123" })
+        m.dispatch(PhoneConnectIntent.UseQr); settle()
+        m.dispatch(PhoneConnectIntent.UseCode); settle()
+        assertIs<PhoneConnectState.Choosing>(m.state.value)
+    }
+
     // Emulator run: each "Pair with code" dialog has a new port and mDNS may first report an older one;
     // the screen must follow the newest port for the same service, or pairing hits a closed port.
     @Test fun aNewerPortForTheSameServiceIsFollowed() = runTest {
