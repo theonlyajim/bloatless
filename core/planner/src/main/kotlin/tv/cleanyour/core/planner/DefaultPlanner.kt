@@ -972,6 +972,14 @@ class DefaultPlanner(
                         if (t.key == SettingKey.ACCESSIBILITY_ENABLED && (HelperLines.entries(accList).isNotEmpty() || accOn == "0")) continue
                         step(Op.SettingsPut(t.key, original), Prior(settingValue = current), GROUP_UNDO, "Putting back the TV's ${t.key.key.replace('_', ' ')} setting", FailurePolicy.CONTINUE)
                     }
+                    // RFC-PHONE-1: a phone app's app-op back to the mode it had before this app first set it
+                    // (TVs never have these records). The snapshot holds no app-ops, so the write is unconditional.
+                    is UndoOrder.Target.AppOp -> {
+                        val set = c.op as? Op.SetAppOp ?: continue
+                        if (!installed(t.pkg)) continue
+                        val back = renderer.inverse(set, c.prior ?: Prior()) ?: continue
+                        step(back, Prior(settingValue = set.mode.name.lowercase()), GROUP_UNDO, "Putting back ${name(t.pkg)}'s ${t.appOp.name.lowercase().replace('_', ' ')} setting", FailurePolicy.CONTINUE)
+                    }
                     UndoOrder.Target.Home -> if (originalHome != null && originalHome != launcher) useStockHome(originalHome, null, changes)
                     is UndoOrder.Target.App -> {
                         val pkg = t.pkg

@@ -1,0 +1,11 @@
+# Phones: a user app removed for user 0, not put back
+op: RemoveUserApp pkg=com.puzzle.jewel.block
+privilege: PROFILE_STEP
+timeout_ms: 30000
+stdout_cap: 65536
+line: 'pm' 'uninstall' '--user' '0' 'com.puzzle.jewel.block'
+transfer: none
+verify: Read kind=PACKAGES
+verify_line: 'pm' 'list' 'packages' '-f'
+prior: present=true
+inverse: none

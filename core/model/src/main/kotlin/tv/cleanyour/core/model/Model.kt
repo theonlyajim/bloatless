@@ -40,7 +40,10 @@ data class TrustRecord(val adbKeyId: String, val tlsCertSha256: Sha256?, val fir
 data class Tv(val id: TvId, val nickname: String, val room: String?, val facts: DeviceFacts,
     val endpoints: List<Endpoint>, val lastSubnet: String?, val trust: TrustRecord, val profileId: String?,
     val level: Level, val launcher: LauncherState?, val wizard: WizardDraft?, val lastSeenAt: Long,
-    val debugging: DebugState)                                                                       // R0: 16
+    val debugging: DebugState,                                                                       // R0: 16
+    val kind: DeviceKind = DeviceKind.TV)                                                            // RFC-PHONE-1
+// RFC-PHONE-1: what a device record is. TVs never see the others (they live in PhoneRepository).
+enum class DeviceKind { TV, PHONE, TABLET }
 enum class Level { SIMPLE, CUSTOM }
 enum class DebugState { ON, OFF, UNKNOWN }   // R0: 16; what the Manage chip shows (D7), set from the last connect or debug_off
 data class LauncherState(val versionCode: Long, val signer: Sha256, val overlayDigest: Sha256?, val ourOverlayDigest: Sha256?)

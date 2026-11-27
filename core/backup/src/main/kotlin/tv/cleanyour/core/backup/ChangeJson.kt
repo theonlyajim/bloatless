@@ -120,6 +120,8 @@ object ChangeJson {
             is Op.AccessibilityRemove -> { put("expected", op.expected); put("component", op.component.flat); put("offIfEmpty", op.offIfEmpty) }
             is Op.ArmHelperWatchdog -> { put("component", op.component.flat); put("seconds", op.seconds); put("token", op.token.value); put("offIfEmpty", op.offIfEmpty) }
             is Op.AppOpAllow -> { put("pkg", op.pkg.value); put("appOp", op.appOp.name) }
+            is Op.SetAppOp -> { put("pkg", op.pkg.value); put("appOp", op.appOp.name); put("mode", op.mode.name) }
+            is Op.RemoveUserApp -> put("pkg", op.pkg.value)
         }
     }
 
@@ -156,6 +158,8 @@ object ChangeJson {
         "accessibility_remove" -> Op.AccessibilityRemove(o.strOrNull("expected"), component(o.str("component")), o.bool("offIfEmpty"))
         "arm_helper_watchdog" -> Op.ArmHelperWatchdog(component(o.str("component")), o.int("seconds"), RunToken(o.str("token")), o.bool("offIfEmpty"))
         "app_op_allow" -> Op.AppOpAllow(PackageName(o.str("pkg")), AppOpName.valueOf(o.str("appOp")))
+        "set_app_op" -> Op.SetAppOp(PackageName(o.str("pkg")), AppOpName.valueOf(o.str("appOp")), tv.cleanyour.core.model.AppOpMode.valueOf(o.str("mode")))
+        "remove_user_app" -> Op.RemoveUserApp(PackageName(o.str("pkg")))
         else -> throw IllegalArgumentException("unknown op type $type")
     }
 
@@ -190,6 +194,8 @@ object ChangeJson {
         is Op.AccessibilityRemove -> "accessibility_remove"
         is Op.ArmHelperWatchdog -> "arm_helper_watchdog"
         is Op.AppOpAllow -> "app_op_allow"
+        is Op.SetAppOp -> "set_app_op"
+        is Op.RemoveUserApp -> "remove_user_app"
     }
 
     fun prior(p: Prior): JsonObject = buildJsonObject {
