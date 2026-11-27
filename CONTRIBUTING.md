@@ -3,7 +3,7 @@
 Thanks for helping. Bug reports, TV support requests, profile fixes and code are all welcome. This
 app changes other people's TVs, so the bar for safety is high; the rules below exist for that.
 
-By contributing you agree that your contribution is licensed under the [MIT licence](LICENSE) and
+By contributing you agree that your contribution is licensed under the [GPL-3.0-or-later licence](LICENSE) and
 that you follow the [code of conduct](CODE_OF_CONDUCT.md). Security problems go through
 [SECURITY.md](SECURITY.md), never a public issue.
 

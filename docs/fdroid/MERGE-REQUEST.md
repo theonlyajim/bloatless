@@ -72,7 +72,7 @@ Clean Your TV cleans up an Android TV or Google TV from an Android phone, over W
 
 **Name and package IDs.** This is a community app for Clean Your TV, not the official one. The name and the `tv.cleanyour.*` IDs (from `cleanyour.tv`, Gathin's domain) are used with Gathin's permission, recorded in our README (https://github.com/udhaykumarbala/cleanyourtv-app/blob/main/README.md): "The Clean Your TV name and the app's package IDs under `tv.cleanyour` (from `cleanyour.tv`) are used with Gathin's permission." Gathin will confirm it in this MR.
 
-**Assets.** Code MIT; libraries Apache-2.0 (AndroidX, Kotlin, kotlinx) and the Bouncy Castle licence (MIT style), listed in `THIRD-PARTY-NOTICES`; Outfit font under OFL-1.1. The "aurora" wallpaper comes from the upstream repository; its author confirmed on 2026-10-23 that he made it and that it is under the repository's MIT licence, and he will confirm that here too.
+**Assets.** Code GPL-3.0-or-later (since 1.2.0; based on MIT code, notice kept), brand extras lists from UAD-ng (GPL-3.0-or-later); libraries Apache-2.0 (AndroidX, Kotlin, kotlinx) and the Bouncy Castle licence (MIT style), listed in `THIRD-PARTY-NOTICES`; Outfit font under OFL-1.1. The "aurora" wallpaper comes from the upstream repository; its author confirmed on 2026-10-23 that he made it and that it is under the repository's MIT licence, and he will confirm that here too.
 
 **How it was made.** The app was developed with AI coding agents under human review: I set the design and the safety rules, and I reviewed and accepted every change and every release. This is also stated in the README.
 
