@@ -193,6 +193,7 @@ class Harness(val clock: FakeClock = FakeClock(Samples.NOW_MS), val facts: tv.cl
         is tv.cleanyour.core.planner.PlanRequest.PutBack -> PlanKind.PUT_BACK
         is tv.cleanyour.core.planner.PlanRequest.BlockAds -> PlanKind.BLOCK_ADS
         is tv.cleanyour.core.planner.PlanRequest.PhoneAction -> PlanKind.PHONE_ACTION
+        is tv.cleanyour.core.planner.PlanRequest.BrandExtras -> PlanKind.PHONE_ACTION
         is tv.cleanyour.core.planner.PlanRequest.SwitchOff -> PlanKind.SWITCH_OFF
         is tv.cleanyour.core.planner.PlanRequest.Leftovers -> PlanKind.LEFTOVERS
         is tv.cleanyour.core.planner.PlanRequest.ApplyTheme -> PlanKind.THEME

@@ -11,6 +11,8 @@ import tv.cleanyour.core.model.PackageName
 import tv.cleanyour.core.model.Tv
 import tv.cleanyour.core.model.TvId
 import tv.cleanyour.core.planner.BlockAdsSpec
+import tv.cleanyour.core.planner.BrandExtras
+import tv.cleanyour.core.planner.ExtrasView
 import tv.cleanyour.core.planner.PhoneVerb
 import tv.cleanyour.core.planner.PlanRequest
 import tv.cleanyour.core.planner.PlanResult
@@ -30,6 +32,8 @@ class PhoneDeps(
     val ownPkg: PackageName, val isSelf: (Tv) -> Boolean, val prober: tv.cleanyour.core.probe.Prober,
     // Work that must outlive the screen (Done's debugging off), as SessionEnd runs in the app's scope.
     val appScope: CoroutineScope,
+    // Bloatless 1.2.0: the brand extras list (BundledPhoneExtras.bundled in the app).
+    val extras: tv.cleanyour.core.spec.PhoneExtrasCatalog = tv.cleanyour.core.spec.PhoneExtrasCatalog("", emptyMap()),
 )
 
 data class PhoneManageState(
@@ -51,6 +55,9 @@ data class PhoneManageState(
     val securitySettingsNeeded: Boolean = false,
     val lastResult: PhoneResult? = null,
     val lastReason: String? = null,   // the planner's reason when lastResult is REFUSED
+    // Bloatless 1.2.0 (brand extras): what the Brand extras page lists, and what is ticked.
+    val extras: ExtrasView = ExtrasView(emptyList(), emptyList(), emptyList()),
+    val extrasTicks: Set<PackageName> = emptySet(),
 )
 
 enum class PhoneResult { DONE, NOTHING_TO_DO, REFUSED, FAILED, BLOCK_ADS_NO_DNS }
@@ -63,6 +70,11 @@ sealed interface PhoneManageIntent {
     data class SetBlockAds(val on: Boolean) : PhoneManageIntent
     data class SetSideload(val blocked: Boolean) : PhoneManageIntent
     data object UndoEverything : PhoneManageIntent
+    // Bloatless 1.2.0 (brand extras)
+    data class ToggleExtra(val pkg: PackageName) : PhoneManageIntent
+    data class ToggleGroup(val group: tv.cleanyour.core.spec.ExtraGroup, val more: Boolean) : PhoneManageIntent   // all on if any is off, else all off
+    data object CleanExtras : PhoneManageIntent
+    data class TurnBackOn(val pkg: PackageName) : PhoneManageIntent
     data object Leave : PhoneManageIntent
 }
 
@@ -73,7 +85,8 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
     Machine<PhoneManageState, PhoneManageIntent, Nothing>(PhoneManageState(), scope) {
 
     private data class Loaded(val phone: Tv, val apps: List<PhoneApp>, val roles: PhoneRoles, val front: List<InFront>, val sideloaders: List<PackageName>,
-        val blockAds: BlockAdsTile, val restorePointAtMs: Long?, val switchedOff: Int, val sideloadBlocked: Boolean)
+        val blockAds: BlockAdsTile, val restorePointAtMs: Long?, val switchedOff: Int, val sideloadBlocked: Boolean,
+        val packages: Map<PackageName, tv.cleanyour.core.model.PackageState>)
     private data object Offline
     private data class Busy(val on: Boolean)
     private data class Result(val r: PhoneResult, val securitySettings: Boolean = false, val reason: String? = null)
@@ -108,8 +121,11 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
         val changes = attempt { d.ledger.changes(id) }.getOrDefault(emptyList())
         val denied = changes.mapNotNull { (it.op as? Op.SetAppOp)?.takeIf { o -> o.appOp == AppOpName.REQUEST_INSTALL_PACKAGES } }
             .groupBy { it.pkg }.mapValues { (_, ops) -> ops.last().mode == AppOpMode.DENY }.filterValues { it }.keys
-        val off = changes.mapNotNull { (it.op as? Op.Disable)?.pkg }.toSet().count { p -> apps.firstOrNull { it.pkg == p }?.enabled == false }
-        send(Loaded(phone, apps, roles, front, sideloaders, tile, attempt { d.snapshots.baseline(id) }.getOrNull()?.takenAtMs, off, denied.isNotEmpty()))
+        // Every package with its state (brand extras are system packages, not in `apps`), from the latest read.
+        val packages = latest?.packages.orEmpty()
+        val off = changes.mapNotNull { (it.op as? Op.Disable)?.pkg }.toSet().count { p ->
+            packages[p]?.let { !BrandExtras.isOn(it) } ?: (apps.firstOrNull { it.pkg == p }?.enabled == false) }
+        send(Loaded(phone, apps, roles, front, sideloaders, tile, attempt { d.snapshots.baseline(id) }.getOrNull()?.takenAtMs, off, denied.isNotEmpty(), packages))
     }
 
     override fun reduce(state: PhoneManageState, event: Any): PhoneManageState = when (event) {
@@ -120,7 +136,18 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
                 suspicious = Suspicion.of(event.apps.filter { it.pkg != d.ownPkg }, event.roles, d.clock.nowMs()), inFront = event.front,   // never Bloatless itself
                 who = event.front.firstOrNull { it.pkg in user && it.pkg != d.ownPkg && it.pkg !in relied },
                 sideloaders = event.sideloaders, sideloadBlocked = event.sideloadBlocked, blockAds = event.blockAds,
-                restorePointAtMs = event.restorePointAtMs, switchedOff = event.switchedOff)
+                restorePointAtMs = event.restorePointAtMs, switchedOff = event.switchedOff).let { st ->
+                extrasPackages = event.packages
+                extrasSelf = d.isSelf(event.phone)
+                val ticks = BrandExtras.defaultTicks(extrasView(st, emptySet()))
+                st.copy(extras = extrasView(st, ticks), extrasTicks = ticks)
+            }
+        }
+        is PhoneManageIntent.ToggleExtra -> if (event.pkg !in state.extras.listed) state else
+            retick(state, if (event.pkg in state.extrasTicks) state.extrasTicks - event.pkg else state.extrasTicks + event.pkg)
+        is PhoneManageIntent.ToggleGroup -> {
+            val rows = (if (event.more) state.extras.more else state.extras.main).filter { it.group == event.group }.flatMap { it.rows }.map { it.entry.pkg }.toSet()
+            retick(state, if (rows.all { it in state.extrasTicks }) state.extrasTicks - rows else state.extrasTicks + rows)
         }
         Offline -> state.copy(loading = false, offline = true)
         is Busy -> state.copy(busy = event.on)
@@ -154,6 +181,11 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
                 else act(s, PhoneVerb.ALLOW_SIDELOAD, d.ledger.changes(id).mapNotNull { (it.op as? Op.SetAppOp)?.takeIf { o -> o.appOp == AppOpName.REQUEST_INSTALL_PACKAGES && o.mode == AppOpMode.DENY }?.pkg }.distinct())
             }
             PhoneManageIntent.UndoEverything -> work { s -> run(s, PlanRequest.UndoEverything(d.ledger.changes(id), removeLauncher = false)) }
+            PhoneManageIntent.CleanExtras -> {
+                val off = (before.extras.main + before.extras.more).flatMap { it.rows }.map { it.entry.pkg }.filter { it in before.extrasTicks }
+                if (off.isNotEmpty()) work { s -> extrasRun(s, before, off, emptyList()) }
+            }
+            is PhoneManageIntent.TurnBackOn -> if (before.extras.switchedOff.any { it.pkg == event.pkg }) work { s -> extrasRun(s, before, emptyList(), listOf(event.pkg)) }
             // Done: another phone's debugging goes off (in the app's scope, so leaving the screen does not cancel it);
             // this phone itself keeps Wireless debugging on (the spec's self-mode rule).
             PhoneManageIntent.Leave -> {
@@ -175,6 +207,20 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
             lastSecurity = false
             send(Busy(false))
         }
+    }
+
+    // The brand extras page's inputs from the last load: every package with its state, and self-mode.
+    @Volatile private var extrasPackages: Map<PackageName, tv.cleanyour.core.model.PackageState> = emptyMap()
+    @Volatile private var extrasSelf = false
+
+    private fun extrasView(st: PhoneManageState, ticks: Set<PackageName>): ExtrasView =
+        BrandExtras.view(d.extras, extrasPackages, st.roles, extrasSelf, d.ownPkg, ticks)
+
+    private fun retick(st: PhoneManageState, ticks: Set<PackageName>) = st.copy(extrasTicks = ticks, extras = extrasView(st, ticks))
+
+    private suspend fun extrasRun(s: TvSession, st: PhoneManageState, off: List<PackageName>, on: List<PackageName>): PhoneResult {
+        val phone = st.phone ?: return PhoneResult.FAILED
+        return run(s, PlanRequest.BrandExtras(off, on, d.extras, st.roles, d.isSelf(phone), d.ownPkg))
     }
 
     @Volatile private var lastSecurity = false
@@ -208,7 +254,7 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
             outcome is RunOutcome.Paused -> { attempt { d.engine.abandon(id) }; PhoneResult.FAILED }
             finished == null || finished.status == RunStatus.ROLLED_BACK || finished.status == RunStatus.ABANDONED -> PhoneResult.FAILED
             // A phone action's step that was skipped did not happen (a device admin, a HyperOS refusal): not a success.
-            request is PlanRequest.PhoneAction && finished.skipped.isNotEmpty() -> PhoneResult.FAILED
+            (request is PlanRequest.PhoneAction || request is PlanRequest.BrandExtras) && finished.skipped.isNotEmpty() -> PhoneResult.FAILED
             else -> PhoneResult.DONE
         }
     }
