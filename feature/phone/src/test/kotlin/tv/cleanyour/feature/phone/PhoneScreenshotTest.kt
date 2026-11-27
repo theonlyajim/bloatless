@@ -49,6 +49,7 @@ object PhoneShots {
         Shot("connect_self", 1000.dp) { PhoneConnectScreen(PhoneConnectState.NeedsCode("This phone", pairing, null, true), self = true, onIntent = {}, onBack = {}) },
         Shot("phone_manage", 1000.dp) { PhoneManageScreen(manage, {}, {}) },
         Shot("phone_manage_xiaomi_note", 1000.dp) { PhoneManageScreen(manage.copy(securitySettingsNeeded = true), {}, {}) },
+        Shot("phone_manage_refused", 1000.dp) { PhoneManageScreen(manage.copy(lastResult = tv.cleanyour.core.flows.PhoneResult.REFUSED, lastReason = "com.swiftkey.keyboard: used by the phone"), {}, {}) },
         Shot("phone_who", 1000.dp) { PhoneManageScreen(manage, {}, {}, initialPage = PhonePage.WHO) },
         Shot("phone_suspicious", 1200.dp) { PhoneManageScreen(manage, {}, {}, initialPage = PhonePage.SUSPICIOUS) },
         Shot("phone_remove_confirm") { PhoneManageScreen(manage.copy(confirmRemove = game.pkg), {}, {}, initialPage = PhonePage.WHO) },

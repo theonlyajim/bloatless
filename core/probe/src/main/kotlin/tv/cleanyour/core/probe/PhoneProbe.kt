@@ -12,7 +12,8 @@ data class PhoneApp(val pkg: PackageName, val label: String?, val installer: Str
     val drawsOver: Boolean, val canInstallApps: Boolean, val preload: Boolean, val enabled: Boolean, val notificationsMuted: Boolean)
 
 // The apps the phone itself relies on; never acted on.
-data class PhoneRoles(val keyboard: PackageName?, val sms: PackageName?, val dialer: PackageName?, val launcher: PackageName?, val assistant: PackageName?)
+// `known` false: the read failed, so any app might be one of them (PhoneRules then refuses the risky verbs).
+data class PhoneRoles(val keyboard: PackageName?, val sms: PackageName?, val dialer: PackageName?, val launcher: PackageName?, val assistant: PackageName?, val known: Boolean = true)
 
 // An app that was in front (resumed) or is drawing over the screen (overlay), and what it came up over.
 data class InFront(val pkg: PackageName, val atMs: Long, val over: PackageName?, val overlay: Boolean)

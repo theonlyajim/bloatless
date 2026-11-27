@@ -28,6 +28,8 @@ class PhoneDeps(
     val phones: TvRepository, val access: PhoneAccess, val probe: PhoneProbe, val runner: PlanRunner, val engine: Engine,
     val ledger: RunLedger, val snapshots: SnapshotStore, val blockAds: BlockAds?, val clock: Clock, val log: FlowLog,
     val ownPkg: PackageName, val isSelf: (Tv) -> Boolean, val prober: tv.cleanyour.core.probe.Prober,
+    // Work that must outlive the screen (Done's debugging off), as SessionEnd runs in the app's scope.
+    val appScope: CoroutineScope,
 )
 
 data class PhoneManageState(
@@ -48,6 +50,7 @@ data class PhoneManageState(
     val confirmRemove: PackageName? = null,
     val securitySettingsNeeded: Boolean = false,
     val lastResult: PhoneResult? = null,
+    val lastReason: String? = null,   // the planner's reason when lastResult is REFUSED
 )
 
 enum class PhoneResult { DONE, NOTHING_TO_DO, REFUSED, FAILED, BLOCK_ADS_NO_DNS }
@@ -73,7 +76,7 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
         val blockAds: BlockAdsTile, val restorePointAtMs: Long?, val switchedOff: Int, val sideloadBlocked: Boolean)
     private data object Offline
     private data class Busy(val on: Boolean)
-    private data class Result(val r: PhoneResult, val securitySettings: Boolean = false)
+    private data class Result(val r: PhoneResult, val securitySettings: Boolean = false, val reason: String? = null)
     private data class BlockAdsNow(val tile: BlockAdsTile)
 
     init { scope.launch { connect() } }
@@ -82,6 +85,8 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
 
     private suspend fun connect() {
         val s = session() ?: return send(Offline)
+        // A run left open (the app died mid-run, or an earlier Done was cut off) would refuse every action (RUN_OPEN).
+        if (d.engine.runState(id).value is tv.cleanyour.core.engine.RunState.Paused) attempt { d.engine.abandon(id) }
         // The restore point's first read, before any change (as Setup reads a TV's BASELINE).
         if (attempt { d.snapshots.baseline(id) }.getOrNull() == null) attempt { d.snapshots.save(d.prober.snapshot(s, tv.cleanyour.core.model.SnapshotReason.BASELINE)) }
         load(s)
@@ -91,7 +96,7 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
         val phone = d.phones.tvs.value.firstOrNull { it.id == id } ?: return send(Offline)
         val now = d.clock.nowMs()
         val apps = attempt { d.probe.apps(s) }.getOrDefault(emptyList())
-        val roles = attempt { d.probe.roles(s) }.getOrDefault(PhoneRoles(null, null, null, null, null))
+        val roles = attempt { d.probe.roles(s) }.getOrDefault(PhoneRoles(null, null, null, null, null, known = false))
         val front = attempt { d.probe.recentlyInFront(s, now - WHO_WINDOW_MS, now) }.getOrDefault(emptyList())
         val sideloaders = attempt { d.probe.sideloaders(s) }.getOrDefault(emptyList())
         val latest = attempt { d.snapshots.latest(id) }.getOrNull()
@@ -120,9 +125,10 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
         Offline -> state.copy(loading = false, offline = true)
         is Busy -> state.copy(busy = event.on)
         is BlockAdsNow -> state.copy(blockAds = event.tile)
-        is Result -> state.copy(lastResult = event.r, securitySettingsNeeded = state.securitySettingsNeeded || event.securitySettings)
+        is Result -> state.copy(lastResult = event.r, lastReason = event.reason, securitySettingsNeeded = state.securitySettingsNeeded || event.securitySettings)
         is PhoneManageIntent.Act -> if (event.verb == PhoneVerb.REMOVE && !state.busy) state.copy(confirmRemove = event.pkg) else state
-        is PhoneManageIntent.ConfirmRemove, PhoneManageIntent.CancelRemove -> state.copy(confirmRemove = null)
+        is PhoneManageIntent.ConfirmRemove -> if (state.busy) state else state.copy(confirmRemove = null)   // busy: the dialog stays, to confirm again
+        PhoneManageIntent.CancelRemove -> state.copy(confirmRemove = null)
         else -> state
     }
 
@@ -148,7 +154,12 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
                 else act(s, PhoneVerb.ALLOW_SIDELOAD, d.ledger.changes(id).mapNotNull { (it.op as? Op.SetAppOp)?.takeIf { o -> o.appOp == AppOpName.REQUEST_INSTALL_PACKAGES && o.mode == AppOpMode.DENY }?.pkg }.distinct())
             }
             PhoneManageIntent.UndoEverything -> work { s -> run(s, PlanRequest.UndoEverything(d.ledger.changes(id), removeLauncher = false)) }
-            PhoneManageIntent.Leave -> work { s -> run(s, PlanRequest.DebugOff, reload = false) }
+            // Done: another phone's debugging goes off (in the app's scope, so leaving the screen does not cancel it);
+            // this phone itself keeps Wireless debugging on (the spec's self-mode rule).
+            PhoneManageIntent.Leave -> {
+                val phone = after.phone
+                if (phone != null && !d.isSelf(phone)) d.appScope.launch { session()?.let { s -> attempt { run(s, PlanRequest.DebugOff, reload = false) } } }
+            }
             else -> {}
         }
     }
@@ -158,14 +169,16 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
         scope.launch {
             send(Busy(true))
             val s = session()
+            lastReason = null
             val r = if (s == null) PhoneResult.FAILED else attempt { block(s) }.getOrDefault(PhoneResult.FAILED)
-            if (r != PhoneResult.FAILED || s != null) send(Result(r, lastSecurity))
+            send(Result(r, lastSecurity, lastReason))
             lastSecurity = false
             send(Busy(false))
         }
     }
 
     @Volatile private var lastSecurity = false
+    @Volatile private var lastReason: String? = null
 
     private suspend fun act(s: TvSession, verb: PhoneVerb, pkgs: List<PackageName>): PhoneResult {
         if (pkgs.isEmpty()) return PhoneResult.NOTHING_TO_DO
@@ -179,10 +192,14 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
         val snapshot = attempt { d.runner.freshSnapshot(s) }.getOrNull() ?: return PhoneResult.FAILED
         val plan = when (val r = d.runner.plan(phone, request, snapshot)) {
             is PlanResult.Ok -> r.plan
-            is PlanResult.Refused -> { d.log.line("phone: refused: ${r.reasons.joinToString("; ")}"); return PhoneResult.REFUSED }
+            is PlanResult.Refused -> { d.log.line("phone: refused: ${r.reasons.joinToString("; ")}"); lastReason = r.reasons.joinToString("; "); return PhoneResult.REFUSED }
         }
         if (plan.steps.isEmpty()) return PhoneResult.NOTHING_TO_DO
-        val outcome = d.runner.run(phone, plan, s)
+        var outcome = d.runner.run(phone, plan, s)
+        if (outcome is RunOutcome.StartRefused && outcome.refusal == tv.cleanyour.core.engine.StartRefusal.RUN_OPEN) {
+            attempt { d.engine.abandon(id) }   // an open run from before (app death): end it and start again
+            outcome = d.runner.run(phone, plan, s)
+        }
         val finished = (outcome as? RunOutcome.Finished)?.state
         // HyperOS refuses permission and app-op changes until "USB debugging (Security settings)" is on.
         if (finished != null && finished.skipped.isNotEmpty() && phone.facts.brand.lowercase() in XIAOMI) lastSecurity = true
@@ -190,6 +207,8 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
         return when {
             outcome is RunOutcome.Paused -> { attempt { d.engine.abandon(id) }; PhoneResult.FAILED }
             finished == null || finished.status == RunStatus.ROLLED_BACK || finished.status == RunStatus.ABANDONED -> PhoneResult.FAILED
+            // A phone action's step that was skipped did not happen (a device admin, a HyperOS refusal): not a success.
+            request is PlanRequest.PhoneAction && finished.skipped.isNotEmpty() -> PhoneResult.FAILED
             else -> PhoneResult.DONE
         }
     }

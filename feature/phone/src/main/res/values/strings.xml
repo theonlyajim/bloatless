@@ -51,6 +51,8 @@
     <string name="phone_restore_sub">Put back what Bloatless changed (removed apps stay removed)</string>
     <string name="phone_done">Done (switch debugging off)</string>
     <string name="phone_security_note">This Xiaomi phone refused some changes. In Developer options switch on USB debugging (Security settings), then try again.</string>
+    <string name="phone_refused">Not changed: {reason}</string>
+    <string name="phone_failed">That didn\'t work. Check that Wireless debugging is still on, then try again.</string>
     <string name="phone_no_dns">Block ads was turned off: the phone could not reach AdGuard DNS</string>
 
     <string name="who_nothing">No app showed anything over the screen in the last 30 minutes.</string>

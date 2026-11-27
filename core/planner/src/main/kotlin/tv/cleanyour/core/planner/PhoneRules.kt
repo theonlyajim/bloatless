@@ -14,13 +14,15 @@ enum class PhoneVerb { SWITCH_OFF, SWITCH_ON, REMOVE, STOP_DRAWING, ALLOW_DRAWIN
 
 object PhoneRules {
     val CONNECTION = setOf("com.android.settings", "com.android.shell", "com.android.systemui", "com.android.adbd", "com.google.android.gms", "android")
-    private val ANY_APP = setOf(PhoneVerb.BLOCK_SIDELOAD, PhoneVerb.ALLOW_SIDELOAD)
+    val ANY_APP = setOf(PhoneVerb.BLOCK_SIDELOAD, PhoneVerb.ALLOW_SIDELOAD)
+    private val RISKY = setOf(PhoneVerb.SWITCH_OFF, PhoneVerb.REMOVE, PhoneVerb.MUTE)
 
     fun refusal(pkg: PackageName, app: PhoneApp?, verb: PhoneVerb, roles: PhoneRoles, self: Boolean, ownPkg: PackageName): String? {
         if (pkg == ownPkg) return "this is Bloatless itself"
         if (self && pkg.value in CONNECTION) return "keeps this phone's connection to Bloatless"
         Denylist.staticReason(pkg.value)?.let { return "protected: $it" }
         if (pkg in listOfNotNull(roles.keyboard, roles.sms, roles.dialer, roles.launcher, roles.assistant)) return "used by the phone"
+        if (!roles.known && verb in RISKY) return "couldn't read which apps the phone relies on (keyboard, SMS): try again"
         if (app == null && verb !in ANY_APP) return "a system app (not changed in this version)"
         if (verb == PhoneVerb.REMOVE && app?.preload == true) return "came with the phone: switch it off instead"
         return null

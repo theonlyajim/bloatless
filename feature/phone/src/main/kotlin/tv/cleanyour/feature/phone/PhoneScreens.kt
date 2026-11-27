@@ -185,7 +185,13 @@ private fun PhoneMain(state: PhoneManageState, onIntent: (PhoneManageIntent) -> 
         DashStat(state.restorePointAtMs?.let { DateFormat.getDateInstance(DateFormat.SHORT).format(Date(it)) } ?: "–", stringResource(R.string.phone_stat_restore)),
     ))
     if (state.securitySettingsNeeded) Text(stringResource(R.string.phone_security_note), style = CytTheme.type.bodySmall, color = CytTheme.colors.warning, modifier = Modifier.padding(top = 12.dp))
-    if (state.lastResult == PhoneResult.BLOCK_ADS_NO_DNS) Text(stringResource(R.string.phone_no_dns), style = CytTheme.type.bodySmall, color = CytTheme.colors.warning, modifier = Modifier.padding(top = 12.dp))
+    // What the last tap did when it did not work (review 4): a refusal with its reason, or a failure.
+    when (state.lastResult) {
+        PhoneResult.BLOCK_ADS_NO_DNS -> stringResource(R.string.phone_no_dns)
+        PhoneResult.REFUSED -> msg(R.string.phone_refused, "reason" to (state.lastReason ?: ""))
+        PhoneResult.FAILED -> stringResource(R.string.phone_failed)
+        else -> null
+    }?.let { Text(it, style = CytTheme.type.bodySmall, color = CytTheme.colors.warning, modifier = Modifier.padding(top = 12.dp)) }
     ListGroup(Modifier.padding(top = 12.dp)) {
         ListRow(stringResource(R.string.phone_who), subtitle = stringResource(R.string.phone_who_sub), leading = { IconTile(CytIcons.Search) }, onClick = { onIntent(PhoneManageIntent.RefreshWho); onWho() })
         ListDivider()

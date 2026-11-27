@@ -31,6 +31,14 @@ class StlsTest {
         conn.close()
     }
 
+    // Review 1: a phone connection never signs an AUTH token, so a fake "phone" cannot relay a TV's token.
+    @Test fun aPhoneConnectionNeverSignsAnAuthToken() = runTest {
+        val tv = adbd()   // plain adbd that asks for AUTH
+        val e = assertFailsWith<AdbException> { AdbConnection.open(tv.connect(), NoAuthSigner, Recording(), {}) }
+        assertIs<AdbError.Auth>(e.error)
+        assertTrue(tv.events.none { it == "auth: signature accepted" })
+    }
+
     @Test fun aTvWithoutTlsStillRefusesStls() = runTest {
         val tv = adbd(faults = Faults().apply { requireTls = true })
         val e = assertFailsWith<AdbException> { tv.open() }

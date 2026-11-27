@@ -47,9 +47,11 @@ class PhoneMachinesTest {
         val access = PhoneAccess(h.sessions, h.discovery, phones, h.clock, h.prober, { _ -> DeviceKind.PHONE }, { _, _, _ -> pair }, searchMs = 50)
         return h to access
     }
+    private var self = false
+    private var appScope: kotlinx.coroutines.CoroutineScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)
     private fun deps(h: Harness, access: PhoneAccess, probe: PhoneProbe, brand: String = "Google") = PhoneDeps(
         phones = access.phones, access = access, probe = probe, runner = h.runner, engine = h.engine, ledger = h.ledger, snapshots = h.snapshots,
-        blockAds = BlockAds(h.runner, h.engine, h.ledger, FlowLog { h.logLines += it }), clock = h.clock, log = FlowLog { h.logLines += it }, ownPkg = own, isSelf = { false }, prober = h.prober)
+        blockAds = BlockAds(h.runner, h.engine, h.ledger, FlowLog { h.logLines += it }), clock = h.clock, log = FlowLog { h.logLines += it }, ownPkg = own, isSelf = { self }, prober = h.prober, appScope = appScope)
 
     private val pairing = ServiceRef("adb-X", HOST, 37001)
     private val connect = ServiceRef("adb-X", HOST, 37000)
@@ -156,6 +158,48 @@ class PhoneMachinesTest {
         val m = PhoneManageMachine(deps(h, access, FakePhoneProbe(listOf(app(wa)))), backgroundScope, id); settle()
         m.dispatch(PhoneManageIntent.Leave); settle()
         assertTrue(h.planner.requests.any { it == PlanRequest.DebugOff })
+    }
+
+    // Review 2: Done on this phone itself keeps Wireless debugging on (the spec's self-mode rule).
+    @Test fun leavingThisPhoneKeepsDebuggingOn() = runTest {
+        self = true
+        val (h, access) = harness(); val id = paired(h, access)
+        val m = PhoneManageMachine(deps(h, access, FakePhoneProbe(listOf(app(wa)))), backgroundScope, id); settle()
+        m.dispatch(PhoneManageIntent.Leave); settle()
+        assertTrue(h.planner.requests.none { it == PlanRequest.DebugOff })
+    }
+
+    // Review 2: Done on another phone switches debugging off in the app's scope, so leaving the screen does not cancel it.
+    @Test fun leavingRunsInTheAppScope() = runTest {
+        appScope = backgroundScope
+        val (h, access) = harness(); val id = paired(h, access)
+        val screen = kotlinx.coroutines.CoroutineScope(backgroundScope.coroutineContext + kotlinx.coroutines.SupervisorJob(backgroundScope.coroutineContext[kotlinx.coroutines.Job]))
+        val m = PhoneManageMachine(deps(h, access, FakePhoneProbe(listOf(app(wa)))), screen, id); settle()
+        m.dispatch(PhoneManageIntent.Leave); screen.coroutineContext[kotlinx.coroutines.Job]!!.cancel(); settle()
+        assertTrue(h.planner.requests.any { it == PlanRequest.DebugOff })
+    }
+
+    // Review 3: a run left open (the app died, or an earlier Done was cut off) is abandoned on connect.
+    @Test fun anOpenRunIsAbandonedOnConnect() = runTest {
+        val (h, access) = harness(); val id = paired(h, access)
+        val stuck = h.plan(listOf(Op.Disable(game)), kind = PlanKind.PHONE_ACTION, id = "01FAKESTUCK000000000000001")
+        h.engine.emit(id, tv.cleanyour.core.engine.RunState.Paused(stuck, 0, tv.cleanyour.core.engine.PauseReason.CONNECTION_LOST, tv.cleanyour.core.model.AdbError.Transport.Closed))
+        PhoneManageMachine(deps(h, access, FakePhoneProbe(listOf(app(wa)))), backgroundScope, id); settle()
+        assertTrue(h.engine.calls.any { it is tv.cleanyour.testing.fixtures.FakeEngine.Call.Abandon })
+    }
+
+    // Review 4: a refusal and a skipped step are shown, not read as success.
+    @Test fun failuresAreShown() = runTest {
+        val (h, access) = harness(); val id = paired(h, access)
+        h.planner.respond = { r, _ -> if (r is PlanRequest.PhoneAction) PlanResult.Refused(listOf("com.x: used by the phone")) else PlanResult.Ok(h.plan(emptyList(), kind = PlanKind.PHONE_ACTION, id = "01FAKEPHONE000000000000009")) }
+        val m = PhoneManageMachine(deps(h, access, FakePhoneProbe(listOf(app(game, draws = true)))), backgroundScope, id); settle()
+        m.dispatch(PhoneManageIntent.Act(PhoneVerb.SWITCH_OFF, game)); settle()
+        assertEquals(PhoneResult.REFUSED, m.state.value.lastResult)
+        assertEquals("com.x: used by the phone", m.state.value.lastReason)
+        h.planner.respond = { r, _ -> PlanResult.Ok(h.plan(if (r is PlanRequest.PhoneAction) listOf(Op.Disable(game)) else emptyList(), kind = PlanKind.PHONE_ACTION, id = "01FAKEPHONE000000000000008")) }
+        h.engine.onStart = { p -> if (p.kind == PlanKind.PHONE_ACTION) emit(p.tvId, tv.cleanyour.core.engine.RunState.Finished(p, RunStatus.COMPLETED_WITH_SKIPS, p.steps, null)) else finish(p, RunStatus.COMPLETED) }
+        m.dispatch(PhoneManageIntent.Act(PhoneVerb.SWITCH_OFF, game)); settle()
+        assertEquals(PhoneResult.FAILED, m.state.value.lastResult, "the one app's step was skipped")
     }
 
     @Test fun aXiaomiRefusalShowsTheSecuritySettingsNote() = runTest {

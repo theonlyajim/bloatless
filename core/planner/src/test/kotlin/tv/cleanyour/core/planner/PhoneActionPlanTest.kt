@@ -66,14 +66,30 @@ class PhoneActionPlanTest {
         assertTrue(refused(act(PhoneVerb.STOP_DRAWING, listOf(PackageName("com.miui.home"))), phone).any { "used by the phone" in it })
     }
 
+    // Review 5: without the roles read, nothing that could be the keyboard or SMS app is switched off or removed.
+    @Test fun unknownRolesRefuseTheRiskyVerbs() {
+        val unknown = PhoneRoles(null, null, null, null, null, known = false)
+        for (v in listOf(PhoneVerb.SWITCH_OFF, PhoneVerb.REMOVE, PhoneVerb.MUTE))
+            assertTrue(refused(PlanRequest.PhoneAction(v, listOf(game), apps, unknown, false, own), phone).any { "relies on" in it }, v.name)
+        assertEquals(1, plan(PlanRequest.PhoneAction(PhoneVerb.STOP_DRAWING, listOf(game), apps, unknown, false, own), phone).steps.size)
+    }
+
+    // Review 6: a protected app among the sideloaders is left out; the others still lose the permission.
+    @Test fun sideloadSkipsProtectedAppsInsteadOfRefusingAll() {
+        val sms = PackageName("com.google.android.apps.messaging"); val chrome = PackageName("com.android.chrome")
+        val ops = plan(act(PhoneVerb.BLOCK_SIDELOAD, listOf(sms, chrome)), phone).steps.map { it.op }
+        assertEquals(listOf<Op>(Op.SetAppOp(chrome, AppOpName.REQUEST_INSTALL_PACKAGES, AppOpMode.DENY)), ops)
+    }
+
     @Test fun systemAppsAreRefused() {
         assertTrue(refused(act(PhoneVerb.SWITCH_OFF, listOf(PackageName("com.miui.msa.global"))), phone).any { "system app" in it })
     }
 
     @Test fun selfModeNeverTargetsItsOwnConnection() {
         assertTrue(refused(act(PhoneVerb.SWITCH_OFF, listOf(own)), phone).any { "Bloatless" in it })
-        assertTrue(refused(act(PhoneVerb.BLOCK_SIDELOAD, listOf(PackageName("com.android.settings")), self = true), phone).any { "connection" in it })
-        assertTrue(refused(act(PhoneVerb.BLOCK_SIDELOAD, listOf(PackageName("com.android.shell")), self = true), phone).any { "connection" in it })
+        assertTrue(refused(act(PhoneVerb.SWITCH_OFF, listOf(PackageName("com.android.settings")), self = true), phone).any { "connection" in it })
+        // The sideload switch leaves them out instead (review 6): nothing is planned for them.
+        assertEquals(emptyList(), plan(act(PhoneVerb.BLOCK_SIDELOAD, listOf(PackageName("com.android.settings"), PackageName("com.android.shell")), self = true), phone).steps)
     }
 
     @Test fun undoEverythingPutsAppOpsBack() {

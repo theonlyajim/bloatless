@@ -710,13 +710,16 @@ class DefaultPlanner(
 
         // Bloatless 1.1.0 (phones): one verb on the named apps; nothing for an app already in that state.
         fun phoneAction(r: PlanRequest.PhoneAction) {
-            for (pkg in r.pkgs) {
+            // The sideload switch names every app that may install: a protected one among them is left out, not a refusal.
+            val pkgs = if (r.verb in PhoneRules.ANY_APP) r.pkgs.filter { PhoneRules.refusal(it, r.apps.firstOrNull { a -> a.pkg == it }, r.verb, r.roles, r.self, r.ownPkg) == null }
+                else r.pkgs
+            for (pkg in pkgs) {
                 val app = r.apps.firstOrNull { it.pkg == pkg }
                 PhoneRules.refusal(pkg, app, r.verb, r.roles, r.self, r.ownPkg)?.let { refuse("${pkg.value}: $it"); return }
             }
             fun op(pkg: PackageName, o: AppOpName, mode: AppOpMode, prior: String, text: String) =
                 step(Op.SetAppOp(pkg, o, mode), Prior(settingValue = prior), GROUP_PHONE, text, FailurePolicy.CONTINUE)
-            for (pkg in r.pkgs) {
+            for (pkg in pkgs) {
                 val app = r.apps.firstOrNull { it.pkg == pkg }
                 val n = name(pkg)
                 when (r.verb) {
