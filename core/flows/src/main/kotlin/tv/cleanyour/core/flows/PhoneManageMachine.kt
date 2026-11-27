@@ -1,0 +1,196 @@
+package tv.cleanyour.core.flows
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import tv.cleanyour.core.engine.Engine
+import tv.cleanyour.core.engine.RunStatus
+import tv.cleanyour.core.model.AppOpMode
+import tv.cleanyour.core.model.AppOpName
+import tv.cleanyour.core.model.Op
+import tv.cleanyour.core.model.PackageName
+import tv.cleanyour.core.model.Tv
+import tv.cleanyour.core.model.TvId
+import tv.cleanyour.core.planner.BlockAdsSpec
+import tv.cleanyour.core.planner.PhoneVerb
+import tv.cleanyour.core.planner.PlanRequest
+import tv.cleanyour.core.planner.PlanResult
+import tv.cleanyour.core.probe.InFront
+import tv.cleanyour.core.probe.PhoneApp
+import tv.cleanyour.core.probe.PhoneProbe
+import tv.cleanyour.core.probe.PhoneRoles
+import tv.cleanyour.core.session.TvSession
+import tv.cleanyour.core.store.Clock
+import tv.cleanyour.core.store.SnapshotStore
+import tv.cleanyour.core.store.TvRepository
+
+// Bloatless 1.1.0 (phones): what Manage phone needs. `isSelf` tells a phone cleaning itself.
+class PhoneDeps(
+    val phones: TvRepository, val access: PhoneAccess, val probe: PhoneProbe, val runner: PlanRunner, val engine: Engine,
+    val ledger: RunLedger, val snapshots: SnapshotStore, val blockAds: BlockAds?, val clock: Clock, val log: FlowLog,
+    val ownPkg: PackageName, val isSelf: (Tv) -> Boolean, val prober: tv.cleanyour.core.probe.Prober,
+)
+
+data class PhoneManageState(
+    val phone: Tv? = null,
+    val loading: Boolean = true,
+    val offline: Boolean = false,
+    val apps: List<PhoneApp> = emptyList(),
+    val roles: PhoneRoles = PhoneRoles(null, null, null, null, null),
+    val suspicious: List<Suspect> = emptyList(),
+    val inFront: List<InFront> = emptyList(),
+    val who: InFront? = null,
+    val sideloaders: List<PackageName> = emptyList(),
+    val sideloadBlocked: Boolean = false,
+    val blockAds: BlockAdsTile = BlockAdsTile.OFF,
+    val restorePointAtMs: Long? = null,
+    val switchedOff: Int = 0,
+    val busy: Boolean = false,
+    val confirmRemove: PackageName? = null,
+    val securitySettingsNeeded: Boolean = false,
+    val lastResult: PhoneResult? = null,
+)
+
+enum class PhoneResult { DONE, NOTHING_TO_DO, REFUSED, FAILED, BLOCK_ADS_NO_DNS }
+
+sealed interface PhoneManageIntent {
+    data class Act(val verb: PhoneVerb, val pkg: PackageName) : PhoneManageIntent
+    data class ConfirmRemove(val pkg: PackageName) : PhoneManageIntent
+    data object CancelRemove : PhoneManageIntent
+    data object RefreshWho : PhoneManageIntent
+    data class SetBlockAds(val on: Boolean) : PhoneManageIntent
+    data class SetSideload(val blocked: Boolean) : PhoneManageIntent
+    data object UndoEverything : PhoneManageIntent
+    data object Leave : PhoneManageIntent
+}
+
+// Manage phone: the first connect reads a baseline (nothing is written), then the apps, the roles and
+// what was in front; every action is one PhoneAction plan through the runner (journaled, put back by
+// Undo everything, except Remove); Block ads is the TV feature as is; leaving switches debugging off.
+class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, private val id: TvId) :
+    Machine<PhoneManageState, PhoneManageIntent, Nothing>(PhoneManageState(), scope) {
+
+    private data class Loaded(val phone: Tv, val apps: List<PhoneApp>, val roles: PhoneRoles, val front: List<InFront>, val sideloaders: List<PackageName>,
+        val blockAds: BlockAdsTile, val restorePointAtMs: Long?, val switchedOff: Int, val sideloadBlocked: Boolean)
+    private data object Offline
+    private data class Busy(val on: Boolean)
+    private data class Result(val r: PhoneResult, val securitySettings: Boolean = false)
+
+    init { scope.launch { connect() } }
+
+    private suspend fun session(): TvSession? = (d.access.session(id) as? AccessResult.Ok)?.session
+
+    private suspend fun connect() {
+        val s = session() ?: return send(Offline)
+        // The restore point's first read, before any change (as Setup reads a TV's BASELINE).
+        if (attempt { d.snapshots.baseline(id) }.getOrNull() == null) attempt { d.snapshots.save(d.prober.snapshot(s, tv.cleanyour.core.model.SnapshotReason.BASELINE)) }
+        load(s)
+    }
+
+    private suspend fun load(s: TvSession) {
+        val phone = d.phones.tvs.value.firstOrNull { it.id == id } ?: return send(Offline)
+        val now = d.clock.nowMs()
+        val apps = attempt { d.probe.apps(s) }.getOrDefault(emptyList())
+        val roles = attempt { d.probe.roles(s) }.getOrDefault(PhoneRoles(null, null, null, null, null))
+        val front = attempt { d.probe.recentlyInFront(s, now - WHO_WINDOW_MS, now) }.getOrDefault(emptyList())
+        val sideloaders = attempt { d.probe.sideloaders(s) }.getOrDefault(emptyList())
+        val latest = attempt { d.snapshots.latest(id) }.getOrNull()
+        val tile = when {
+            phone.facts.sdk < BlockAdsSpec.MIN_SDK -> BlockAdsTile.NEEDS_ANDROID_9
+            latest != null && BlockAdsSpec.isOn(latest.settings) -> BlockAdsTile.ON
+            else -> BlockAdsTile.OFF
+        }
+        val changes = attempt { d.ledger.changes(id) }.getOrDefault(emptyList())
+        val denied = changes.mapNotNull { (it.op as? Op.SetAppOp)?.takeIf { o -> o.appOp == AppOpName.REQUEST_INSTALL_PACKAGES } }
+            .groupBy { it.pkg }.mapValues { (_, ops) -> ops.last().mode == AppOpMode.DENY }.filterValues { it }.keys
+        val off = changes.mapNotNull { (it.op as? Op.Disable)?.pkg }.toSet().count { p -> apps.firstOrNull { it.pkg == p }?.enabled == false }
+        send(Loaded(phone, apps, roles, front, sideloaders, tile, attempt { d.snapshots.baseline(id) }.getOrNull()?.takenAtMs, off, denied.isNotEmpty()))
+    }
+
+    override fun reduce(state: PhoneManageState, event: Any): PhoneManageState = when (event) {
+        is Loaded -> {
+            val user = event.apps.map { it.pkg }.toSet()
+            val relied = listOfNotNull(event.roles.keyboard, event.roles.sms, event.roles.dialer, event.roles.launcher, event.roles.assistant).toSet()
+            state.copy(phone = event.phone, loading = false, offline = false, apps = event.apps, roles = event.roles,
+                suspicious = Suspicion.of(event.apps, event.roles, d.clock.nowMs()), inFront = event.front,
+                who = event.front.firstOrNull { it.pkg in user && it.pkg != d.ownPkg && it.pkg !in relied },
+                sideloaders = event.sideloaders, sideloadBlocked = event.sideloadBlocked, blockAds = event.blockAds,
+                restorePointAtMs = event.restorePointAtMs, switchedOff = event.switchedOff)
+        }
+        Offline -> state.copy(loading = false, offline = true)
+        is Busy -> state.copy(busy = event.on)
+        is Result -> state.copy(lastResult = event.r, securitySettingsNeeded = state.securitySettingsNeeded || event.securitySettings)
+        is PhoneManageIntent.Act -> if (event.verb == PhoneVerb.REMOVE && !state.busy) state.copy(confirmRemove = event.pkg) else state
+        is PhoneManageIntent.ConfirmRemove, PhoneManageIntent.CancelRemove -> state.copy(confirmRemove = null)
+        else -> state
+    }
+
+    override fun handle(event: Any, before: PhoneManageState, after: PhoneManageState) {
+        if (before.busy && event is PhoneManageIntent) return
+        when (event) {
+            is PhoneManageIntent.Act -> if (event.verb != PhoneVerb.REMOVE) work { s -> act(s, event.verb, listOf(event.pkg)) }
+            is PhoneManageIntent.ConfirmRemove -> if (before.confirmRemove == event.pkg) work { s -> act(s, PhoneVerb.REMOVE, listOf(event.pkg)) }
+            PhoneManageIntent.RefreshWho -> work { s -> PhoneResult.DONE.also { load(s) } }
+            is PhoneManageIntent.SetBlockAds -> work { s ->
+                val phone = after.phone ?: return@work PhoneResult.FAILED
+                when (d.blockAds?.set(phone, s, event.on)) {
+                    BlockAdsResult.ON, BlockAdsResult.OFF, BlockAdsResult.UNCHANGED -> PhoneResult.DONE
+                    BlockAdsResult.NO_DNS -> PhoneResult.BLOCK_ADS_NO_DNS
+                    else -> PhoneResult.FAILED
+                }
+            }
+            is PhoneManageIntent.SetSideload -> work { s ->
+                if (event.blocked) act(s, PhoneVerb.BLOCK_SIDELOAD, after.sideloaders)
+                else act(s, PhoneVerb.ALLOW_SIDELOAD, d.ledger.changes(id).mapNotNull { (it.op as? Op.SetAppOp)?.takeIf { o -> o.appOp == AppOpName.REQUEST_INSTALL_PACKAGES && o.mode == AppOpMode.DENY }?.pkg }.distinct())
+            }
+            PhoneManageIntent.UndoEverything -> work { s -> run(s, PlanRequest.UndoEverything(d.ledger.changes(id), removeLauncher = false)) }
+            PhoneManageIntent.Leave -> work { s -> run(s, PlanRequest.DebugOff, reload = false) }
+            else -> {}
+        }
+    }
+
+    // One piece of work at a time, then the phone read again.
+    private fun work(block: suspend (TvSession) -> PhoneResult) {
+        scope.launch {
+            send(Busy(true))
+            val s = session()
+            val r = if (s == null) PhoneResult.FAILED else attempt { block(s) }.getOrDefault(PhoneResult.FAILED)
+            if (r != PhoneResult.FAILED || s != null) send(Result(r, lastSecurity))
+            lastSecurity = false
+            send(Busy(false))
+        }
+    }
+
+    @Volatile private var lastSecurity = false
+
+    private suspend fun act(s: TvSession, verb: PhoneVerb, pkgs: List<PackageName>): PhoneResult {
+        if (pkgs.isEmpty()) return PhoneResult.NOTHING_TO_DO
+        val st = state.value
+        val phone = st.phone ?: return PhoneResult.FAILED
+        return run(s, PlanRequest.PhoneAction(verb, pkgs, st.apps, st.roles, d.isSelf(phone), d.ownPkg))
+    }
+
+    private suspend fun run(s: TvSession, request: PlanRequest, reload: Boolean = true): PhoneResult {
+        val phone = state.value.phone ?: return PhoneResult.FAILED
+        val snapshot = attempt { d.runner.freshSnapshot(s) }.getOrNull() ?: return PhoneResult.FAILED
+        val plan = when (val r = d.runner.plan(phone, request, snapshot)) {
+            is PlanResult.Ok -> r.plan
+            is PlanResult.Refused -> { d.log.line("phone: refused: ${r.reasons.joinToString("; ")}"); return PhoneResult.REFUSED }
+        }
+        if (plan.steps.isEmpty()) return PhoneResult.NOTHING_TO_DO
+        val outcome = d.runner.run(phone, plan, s)
+        val finished = (outcome as? RunOutcome.Finished)?.state
+        // HyperOS refuses permission and app-op changes until "USB debugging (Security settings)" is on.
+        if (finished != null && finished.skipped.isNotEmpty() && phone.facts.brand.lowercase() in XIAOMI) lastSecurity = true
+        if (reload) attempt { d.runner.freshSnapshot(s) }.also { load(s) }
+        return when {
+            outcome is RunOutcome.Paused -> { attempt { d.engine.abandon(id) }; PhoneResult.FAILED }
+            finished == null || finished.status == RunStatus.ROLLED_BACK || finished.status == RunStatus.ABANDONED -> PhoneResult.FAILED
+            else -> PhoneResult.DONE
+        }
+    }
+
+    companion object {
+        const val WHO_WINDOW_MS = 30 * 60_000L
+        val XIAOMI = setOf("xiaomi", "redmi", "poco")
+    }
+}

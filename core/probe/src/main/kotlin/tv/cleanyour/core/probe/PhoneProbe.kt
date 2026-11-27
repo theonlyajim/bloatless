@@ -21,6 +21,8 @@ interface PhoneProbe {
     suspend fun apps(s: TvSession): List<PhoneApp>
     suspend fun roles(s: TvSession): PhoneRoles
     suspend fun recentlyInFront(s: TvSession, sinceMs: Long, nowMs: Long): List<InFront>
+    // Every app (system ones too) that may install other apps (REQUEST_INSTALL_PACKAGES allowed).
+    suspend fun sideloaders(s: TvSession): List<PackageName>
 }
 
 // Fixed read-only scripts (no data in them); each section starts with "== NAME".
@@ -42,6 +44,9 @@ class AdbPhoneProbe : PhoneProbe {
         return PhoneParsers.apps(part("PACKAGES"), part("LAUNCHER"), inner(part("APPOPS")), inner(part("DETAILS")), part("FIRSTBOOT"), part("TZ"))
     }
 
+    override suspend fun sideloaders(s: TvSession): List<PackageName> =
+        run(s, SIDELOADERS).lines().mapNotNull { l -> l.trim().takeIf { tv.cleanyour.core.model.PACKAGE_RE.matches(it) }?.let { PackageName(it) } }
+
     override suspend fun roles(s: TvSession): PhoneRoles = PhoneParsers.roles(run(s, ROLES))
 
     override suspend fun recentlyInFront(s: TvSession, sinceMs: Long, nowMs: Long): List<InFront> {
@@ -57,6 +62,7 @@ class AdbPhoneProbe : PhoneProbe {
             "echo '== APPOPS'; for o in 'SYSTEM_ALERT_WINDOW allow' 'REQUEST_INSTALL_PACKAGES allow' 'POST_NOTIFICATION ignore'; do echo \"-- \$o\"; appops query-op --user 0 \$o; done; " +
             "echo '== DETAILS'; for p in \$(pm list packages -3 | cut -d: -f2); do echo \"-- \$p\"; dumpsys package \"\$p\" | grep -E 'firstInstallTime|^ *User 0:'; done; " +
             "echo '== FIRSTBOOT'; dumpsys package android | grep -m 1 firstInstallTime; echo '== TZ'; date +%z")
+        val SIDELOADERS = ShellLine("appops query-op --user 0 REQUEST_INSTALL_PACKAGES allow")
         val ROLES = ShellLine("for r in SMS DIALER HOME ASSISTANT; do echo \"== \$r\"; cmd role get-role-holders --user 0 android.app.role.\$r; done; " +
             "echo '== IME'; settings get secure default_input_method")
         val IN_FRONT = ShellLine("echo '== EVENTS'; dumpsys usagestats | grep -E 'type=(ACTIVITY_RESUMED|MOVE_TO_FOREGROUND)' | tail -n 200; " +

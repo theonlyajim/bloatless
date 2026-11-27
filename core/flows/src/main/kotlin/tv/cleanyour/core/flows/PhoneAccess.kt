@@ -48,7 +48,7 @@ sealed interface PairOutcome {
 class PhoneAccess(
     private val sessions: SessionManager,
     private val discovery: Discovery,
-    private val phones: tv.cleanyour.core.store.TvRepository,
+    val phones: tv.cleanyour.core.store.TvRepository,
     private val clock: Clock,
     private val prober: Prober,
     private val kinds: DeviceKindReader,
