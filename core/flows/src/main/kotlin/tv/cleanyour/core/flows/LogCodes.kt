@@ -109,6 +109,7 @@ object LogCodes {
         is Op.StartActivity -> "StartActivity ${op.component.flat}"
         is Op.Read -> "Read ${op.kind.name.lowercase()}"
         is Op.Settle -> "Settle"
+        is Op.CheckDns -> "CheckDns"
         Op.Reboot -> "Reboot"
         Op.DebugOff -> "DebugOff"
         is Op.CurtainCue -> "CurtainCue ${op.stage.name.lowercase()}"

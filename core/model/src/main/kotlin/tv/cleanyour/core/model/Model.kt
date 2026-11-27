@@ -105,7 +105,13 @@ enum class SettingKey(val ns: SettingsNs, val key: String, val valueShape: Regex
     ACCESSIBILITY_ENABLED(SettingsNs.SECURE, "accessibility_enabled", Regex("^[01]$")),
     ADB_ENABLED(SettingsNs.GLOBAL, "adb_enabled", Regex("^0$")),
     ADB_WIFI_ENABLED(SettingsNs.GLOBAL, "adb_wifi_enabled", Regex("^0$")),
-    DEVICE_NAME(SettingsNs.GLOBAL, "device_name", Regex("^[A-Za-z0-9 ._-]{1,32}$")) }
+    DEVICE_NAME(SettingsNs.GLOBAL, "device_name", Regex("^[A-Za-z0-9 ._-]{1,32}$")),
+    // Bloatless 1.0.9 (Block ads): the TV's Private DNS (Android 9+): its mode and, for "hostname", the host.
+    PRIVATE_DNS_MODE(SettingsNs.GLOBAL, "private_dns_mode", Regex("^(off|opportunistic|hostname)$")),
+    PRIVATE_DNS_SPECIFIER(SettingsNs.GLOBAL, "private_dns_specifier", DNS_HOST_RE) }
+
+// A lowercase DNS host name: labels of letters, digits and inner hyphens, at most 253 characters.
+val DNS_HOST_RE = Regex("^(?=.{1,253}$)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$")
 
 enum class GroupDefault { DISABLE, ASK, KEEP }
 enum class Platform { ANDROID_TV, GOOGLE_TV, FIRE_OS, TCL_CN }

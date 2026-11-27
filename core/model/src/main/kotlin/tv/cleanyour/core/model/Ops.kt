@@ -57,6 +57,7 @@ sealed interface Op {
     data class StartActivity(val component: Component, val wait: Boolean) : Op
     data class Read(val kind: ProbeKind, val arg: ReadArg? = null) : Op   // R0: 3
     data class Settle(val seconds: Int) : Op                        // phone-side sleep, renders no line; 1 to 60
+    data class CheckDns(val host: String) : Op                      // Bloatless 1.0.9: the TV still resolves `host` (DnsCheckLines)
     data object Reboot : Op
     data object DebugOff : Op
     // RFC-CURTAIN-1: one am broadcast to the curtain's receiver. count and total are the switch-offs

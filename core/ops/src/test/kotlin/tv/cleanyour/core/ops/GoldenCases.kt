@@ -129,6 +129,10 @@ object GoldenCases {
             Op.AccessibilityRemove(null, HelperLines.SERVICE, offIfEmpty = true), null),
         GoldenCase("69-helper-timer", "Home button helper: the safety timer of its check",
             Op.ArmHelperWatchdog(HelperLines.SERVICE, 150, token, offIfEmpty = true), null),
+        GoldenCase("70-dns-check", "Block ads: the TV still resolves names after its Private DNS changed",
+            Op.CheckDns(DnsCheckLines.PROBE_HOST), null),
+        GoldenCase("71-private-dns-host", "Block ads: the Private DNS host", Op.SettingsPut(SettingKey.PRIVATE_DNS_SPECIFIER, "dns.adguard-dns.com"), Prior(settingValue = null)),
+        GoldenCase("72-private-dns-mode", "Block ads: Private DNS on, with that host", Op.SettingsPut(SettingKey.PRIVATE_DNS_MODE, "hostname"), Prior(settingValue = "opportunistic")),
     )
     const val READER = "com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService"
 }
@@ -162,6 +166,7 @@ object GoldenText {
             is ReadArg.Ns -> " ns=${a.ns.name}"
         }
         is Op.Settle -> "Settle seconds=${op.seconds}"
+        is Op.CheckDns -> "CheckDns host=${op.host}"
         Op.Reboot -> "Reboot"
         Op.DebugOff -> "DebugOff"
         is Op.CurtainCue -> "CurtainCue receiver=${op.receiver.flat} token=${op.token.value} stage=${op.stage.name} count=${op.count} total=${op.total} group=${op.group.name} groupCount=${op.groupCount} groupTotal=${op.groupTotal}"

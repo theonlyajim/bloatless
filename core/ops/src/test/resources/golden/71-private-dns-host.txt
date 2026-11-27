@@ -1,0 +1,12 @@
+# Block ads: the Private DNS host
+op: SettingsPut key=PRIVATE_DNS_SPECIFIER value=dns.adguard-dns.com
+privilege: PROFILE_STEP
+timeout_ms: 30000
+stdout_cap: 65536
+line: 'settings' 'put' 'global' 'private_dns_specifier' 'dns.adguard-dns.com'
+transfer: none
+verify: Read kind=SETTINGS ns=GLOBAL
+verify_line: 'settings' 'list' 'global'
+prior: empty
+inverse: SettingsPut key=PRIVATE_DNS_SPECIFIER value=null
+inverse_line: 'settings' 'delete' 'global' 'private_dns_specifier'

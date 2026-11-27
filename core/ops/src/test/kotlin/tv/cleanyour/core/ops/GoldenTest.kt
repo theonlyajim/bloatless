@@ -46,6 +46,8 @@ class GoldenTest {
                 if (ThemeProviderLines.FILES.any { f -> RemotePath(RemoteDir.OVERLAY, listOf(f)).let { ThemeProviderLines.matchesWrite(line.text, it) || ThemeProviderLines.matchesRead(line.text, it) } }) continue
                 // RFC-HELPER-1: the helper's templates, checked by HelperLinesTest.
                 if ((c.op is Op.AccessibilityAdd || c.op is Op.AccessibilityRemove || c.op is Op.ArmHelperWatchdog) && line === r.lines.last()) continue
+                // Bloatless 1.0.9: the DNS check's loop, a template checked by DnsCheckTest.
+                if (c.op is Op.CheckDns) continue
                 ShellTokens.assertLine(line.text)
                 assertTrue(ShellTokens.tokenize(line.text).isNotEmpty(), c.name)
             }

@@ -141,6 +141,8 @@ class ShellRenderer(private val watchdogVariant: WatchdogVariant = WatchdogVaria
             Rendered(op, lines(line(AM, "start", "-n", comp(op.component))), null, Privilege.PROFILE_STEP, null, T_DEFAULT, CAP_DEFAULT)
         }
         is Op.Read -> read(op)
+        // Bloatless 1.0.9 (Block ads): a read; the line always ends exit 0 and check() decides.
+        is Op.CheckDns -> Rendered(op, lines(ShellLine(DnsCheckLines.check(op.host))), null, Privilege.READ, null, T_DNS_CHECK, CAP_DEFAULT)
         is Op.Settle -> {
             require(op.seconds in 1..60) { "settle seconds must be 1 to 60" }
             Rendered(op, emptyList(), null, Privilege.READ, null, op.seconds * 1000L, CAP_DEFAULT)
@@ -258,7 +260,7 @@ class ShellRenderer(private val watchdogVariant: WatchdogVariant = WatchdogVaria
         is Op.AccessibilityRemove -> null
         is Op.AppOpAllow -> null
         is Op.Uninstall, is Op.RemoveFile, is Op.RestartHome, is Op.StartActivity, is Op.Mkdir,
-        is Op.ConfirmHome, is Op.KillWatchdog, is Op.VerifyHome, is Op.Read, is Op.Settle,
+        is Op.ConfirmHome, is Op.KillWatchdog, is Op.VerifyHome, is Op.Read, is Op.Settle, is Op.CheckDns,
         Op.PressHome, Op.Reboot, Op.DebugOff, is Op.CurtainCue -> null
     }
 
@@ -312,6 +314,8 @@ class ShellRenderer(private val watchdogVariant: WatchdogVariant = WatchdogVaria
             // "Status: ok" for a task merely brought to the front, so both halves count.
             is Op.StartActivity -> if (!op.wait || ("Status: ok" in lines && lines.none { it.startsWith("Error") })) VerifyResult.Ok
                 else mismatch("Status: ok and no Error from am start -W")
+            // Bloatless 1.0.9: the name resolved ("PING host (ip)"), whether or not the ping was answered.
+            is Op.CheckDns -> if (lines.any { it.startsWith("PING ") }) VerifyResult.Ok else VerifyResult.Mismatch("PING ${op.host}", lines.firstOrNull() ?: "<nothing>")
             is Op.Mkdir, is Op.RestartHome, is Op.Read, is Op.Settle,
             Op.PressHome, Op.Reboot, Op.DebugOff, is Op.CurtainCue, is Op.AppOpAllow -> VerifyResult.Ok
         }
@@ -409,6 +413,7 @@ class ShellRenderer(private val watchdogVariant: WatchdogVariant = WatchdogVaria
         const val T_START_WAIT = 180_000L
         const val T_PUSH = 600_000L
         const val T_REBOOT = 300_000L
+        const val T_DNS_CHECK = 30_000L
         const val CAP_DEFAULT = 64 * 1024
         const val CAP_LIST = 256 * 1024
         const val CAP_DUMP = 1024 * 1024

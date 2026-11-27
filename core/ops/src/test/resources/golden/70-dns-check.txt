@@ -1,0 +1,10 @@
+# Block ads: the TV still resolves names after its Private DNS changed
+op: CheckDns host=connectivitycheck.gstatic.com
+privilege: READ
+timeout_ms: 30000
+stdout_cap: 65536
+line: for i in 1 2 3 4 5; do ping -c 1 -W 3 'connectivitycheck.gstatic.com' 2>&1 | grep -m 1 '^PING ' && break; sleep 2; done; true
+transfer: none
+verify: none
+prior: none
+inverse: none

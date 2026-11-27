@@ -75,6 +75,7 @@ object OpJson {
                 }
             }
             is Op.Settle -> { put("v", "settle"); put("seconds", op.seconds) }
+            is Op.CheckDns -> { put("v", "check_dns"); put("host", op.host) }
             Op.Reboot -> put("v", "reboot")
             Op.DebugOff -> put("v", "debug_off")
             is Op.CurtainCue -> {
@@ -121,6 +122,7 @@ object OpJson {
             Op.Read(kind, arg)
         }
         "settle" -> Op.Settle(o.int("seconds"))
+        "check_dns" -> Op.CheckDns(o.str("host"))
         "reboot" -> Op.Reboot
         "debug_off" -> Op.DebugOff
         "curtain_cue" -> Op.CurtainCue(component(o.str("receiver")), RunToken(o.str("token")), CurtainStage.valueOf(o.str("stage")),

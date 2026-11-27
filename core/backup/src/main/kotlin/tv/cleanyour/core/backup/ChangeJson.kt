@@ -108,6 +108,7 @@ object ChangeJson {
             is Op.StartActivity -> { put("component", op.component.flat); put("wait", op.wait) }
             is Op.Read -> { put("kind", op.kind.name); put("arg", op.arg?.let(::readArg) ?: JsonNull) }
             is Op.Settle -> put("seconds", op.seconds)
+            is Op.CheckDns -> put("host", op.host)
             Op.Reboot -> {}
             Op.DebugOff -> {}
             is Op.CurtainCue -> {
@@ -146,6 +147,7 @@ object ChangeJson {
         "start_activity" -> Op.StartActivity(component(o.str("component")), o.bool("wait"))
         "read" -> Op.Read(ProbeKind.valueOf(o.str("kind")), o.field("arg").let { if (it is JsonNull) null else decodeReadArg(it.jsonObject) })
         "settle" -> Op.Settle(o.int("seconds"))
+        "check_dns" -> Op.CheckDns(o.str("host"))
         "reboot" -> Op.Reboot
         "debug_off" -> Op.DebugOff
         "curtain_cue" -> Op.CurtainCue(component(o.str("receiver")), RunToken(o.str("token")), CurtainStage.valueOf(o.str("stage")),
@@ -180,6 +182,7 @@ object ChangeJson {
         is Op.StartActivity -> "start_activity"
         is Op.Read -> "read"
         is Op.Settle -> "settle"
+        is Op.CheckDns -> "check_dns"
         Op.Reboot -> "reboot"
         Op.DebugOff -> "debug_off"
         is Op.CurtainCue -> "curtain_cue"

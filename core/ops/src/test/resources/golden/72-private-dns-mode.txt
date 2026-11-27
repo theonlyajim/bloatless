@@ -1,0 +1,12 @@
+# Block ads: Private DNS on, with that host
+op: SettingsPut key=PRIVATE_DNS_MODE value=hostname
+privilege: PROFILE_STEP
+timeout_ms: 30000
+stdout_cap: 65536
+line: 'settings' 'put' 'global' 'private_dns_mode' 'hostname'
+transfer: none
+verify: Read kind=SETTINGS ns=GLOBAL
+verify_line: 'settings' 'list' 'global'
+prior: settingValue=opportunistic
+inverse: SettingsPut key=PRIVATE_DNS_MODE value=opportunistic
+inverse_line: 'settings' 'put' 'global' 'private_dns_mode' 'opportunistic'

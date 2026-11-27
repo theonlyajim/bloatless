@@ -135,7 +135,7 @@ class RestoreCommands(private val renderer: OpRenderer) {
         const val MAX_LINE = 131_000
 
         fun isTransient(op: Op): Boolean = when (op) {
-            is Op.Read, is Op.VerifyHome, is Op.Settle, is Op.ArmHomeWatchdog, is Op.ConfirmHome, is Op.KillWatchdog,
+            is Op.Read, is Op.VerifyHome, is Op.Settle, is Op.CheckDns, is Op.ArmHomeWatchdog, is Op.ConfirmHome, is Op.KillWatchdog,
             Op.PressHome, is Op.RestartHome, is Op.StartActivity, Op.DebugOff, Op.Reboot, is Op.Mkdir, is Op.CurtainCue,
             is Op.ArmHelperWatchdog -> true
             else -> false
