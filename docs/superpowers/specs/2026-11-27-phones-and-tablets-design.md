@@ -97,8 +97,10 @@ Ajim picked A, phased as above.
 - Implement ADB Wireless debugging in `adb/pairing` and `adb/wire`: the pairing exchange
   (TLS 1.3 to the `_adb-tls-pairing` port, SPAKE2 over the 6-digit code bound to the TLS
   exported keying material, then the peer-info exchange carrying our ADB public key), and the
-  connect path (`_adb-tls-connect` port, STLS upgrade with our ADB key's certificate, pinned to the
-  device certificate learned at pairing; `TrustRecord.tlsCertSha256` and `pairedAt` already exist).
+  connect path (`_adb-tls-connect` port, STLS upgrade with our phone-mode key's certificate). Build
+  note (emulator, Android 15): adbd's connect certificate differs from its pairing one and changes after
+  another pairing, so it is not pinned (as adb's own client); the identity read after the handshake
+  tells phones apart (WrongTv). `TrustRecord.pairedAt` records the pairing.
 - Endpoint for these devices: `Endpoint.Tls(host, port, serviceName)` (already in the model).
   The connect port changes on every Wireless debugging toggle; it is found again by mDNS
   service name, then by the last host with a manual port prompt.

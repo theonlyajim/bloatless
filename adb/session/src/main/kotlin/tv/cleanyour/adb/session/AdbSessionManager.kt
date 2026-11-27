@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import tv.cleanyour.core.model.Sha256
 import tv.cleanyour.adb.wire.AdbConnection
 import tv.cleanyour.adb.wire.AdbSigner
 import tv.cleanyour.adb.wire.SocketFactory
@@ -40,6 +41,8 @@ class AdbSessionManager(
     // 0.3.6: the redacting diagnostics log; it gets the exception class and errno reason of a failed
     // socket connect (ConnectFailure), never an address.
     private val log: (String) -> Unit = {},
+    // Bloatless 1.1.0 (phones): the device certificate pinned at pairing, per endpoint, for the STLS upgrade.
+    private val pinOf: (Endpoint) -> Sha256? = { null },
 ) : SessionManager {
     private val sessions = ConcurrentHashMap<TvId, AdbTvSession>()
     private val mutableStates = MutableStateFlow<Map<TvId, ConnectionState>>(emptyMap())
@@ -107,6 +110,7 @@ class AdbSessionManager(
                 },
                 firstAuthTimeoutMs = SessionConfig.FIRST_AUTH_TIMEOUT_MS,
                 sendPublicKey = sendPublicKey,
+                tlsPin = pinOf(endpoint),
             )
         } catch (e: CancellationException) {
             throw e
@@ -130,7 +134,7 @@ class AdbSessionManager(
                 existing.adopt(conn, endpoint)
                 return@withLock OpenResult.Ok(existing)
             }
-            val session = AdbTvSession(identity, endpoint, conn, Link(socketFactory, signer, tls, onAwaitingAllow, ::noteConnectFailure, ::noteHandshakeFailure), clock, scope, ::publish, ::remove, blobIo)
+            val session = AdbTvSession(identity, endpoint, conn, Link(socketFactory, signer, tls, onAwaitingAllow, ::noteConnectFailure, ::noteHandshakeFailure, pinOf), clock, scope, ::publish, ::remove, blobIo)
             sessions[identity.tvId] = session
             publish(identity.tvId, session.state.value)
             OpenResult.Ok(session)
