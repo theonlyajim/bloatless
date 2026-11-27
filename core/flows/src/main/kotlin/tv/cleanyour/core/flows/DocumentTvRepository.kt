@@ -79,7 +79,7 @@ object TvJson {
             "dock" to (w.dock?.let { d -> JsonArray(d.map { p(it.value) }) } ?: JsonNull), "themeId" to p(w.themeId),
             "keepDebuggingOn" to p(w.keepDebuggingOn), "planId" to p(w.planId?.value), "updatedAtMs" to p(w.updatedAtMs),
             "curtain" to p(w.curtain), "columns" to p(w.columns), "picture" to p(w.picture), "look" to p(w.look),
-            "homeHelper" to p(w.homeHelper), "apps" to JsonArray(w.apps.sorted().map { p(it) })) } ?: JsonNull),
+            "homeHelper" to p(w.homeHelper), "apps" to JsonArray(w.apps.sorted().map { p(it) }), "block_ads" to p(w.blockAds)) } ?: JsonNull),
         "lastSeenAt" to p(tv.lastSeenAt), "debugging" to p(tv.debugging.name),
     )).encodeToByteArray()
 
@@ -105,7 +105,8 @@ object TvJson {
                 picture = w.str("picture")?.takeIf { it.isNotBlank() },
                 look = w.str("look")?.takeIf { it.isNotBlank() },   // look2: the look step's choice, home.txt line form
                 homeHelper = w.bool("homeHelper") ?: false,   // RFC-HELPER-1: a draft from before the switch has it off
-                apps = if (w["apps"] is JsonArray) w.strings("apps").filter { it in SetupApps.IDS }.toSet() else emptySet()) },   // Bloatless 1.0.6
+                apps = if (w["apps"] is JsonArray) w.strings("apps").filter { it in SetupApps.IDS }.toSet() else emptySet(),
+                blockAds = (w["block_ads"] as? kotlinx.serialization.json.JsonPrimitive)?.content == "true") },   // Bloatless 1.0.6
             lastSeenAt = o.long("lastSeenAt") ?: 0, debugging = DebugState.valueOf(o.str("debugging") ?: "UNKNOWN"),
         )
     }

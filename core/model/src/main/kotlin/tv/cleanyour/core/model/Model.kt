@@ -58,7 +58,9 @@ data class WizardDraft(val step: Int, val level: Level, val kept: Set<PackageNam
     // RFC-HELPER-1 (test build): the Customise switch "Home button helper", after its consent.
     val homeHelper: Boolean = false,
     // Bloatless 1.0.6: the apps ticked under "Apps to add" (module ids, SetupApps.IDS), installed after the clean-up.
-    val apps: Set<String> = emptySet())
+    val apps: Set<String> = emptySet(),
+    // Bloatless 1.0.9: "Block ads" ticked on the Customise sheet (AdGuard DNS, Android 9+); off by default.
+    val blockAds: Boolean = false)
 
 sealed interface ConnectionState {
     data object Idle : ConnectionState

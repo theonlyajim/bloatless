@@ -55,6 +55,7 @@ import tv.cleanyour.core.model.TrustRecord
 import tv.cleanyour.core.model.Tv
 import tv.cleanyour.core.model.TvId
 import tv.cleanyour.core.model.WizardDraft
+import tv.cleanyour.core.planner.BlockAdsSpec
 import tv.cleanyour.core.planner.Choices
 import tv.cleanyour.core.planner.DefaultPlanner
 import tv.cleanyour.core.planner.FireOs
@@ -175,6 +176,10 @@ data class SetupExtras(
     // and on Done the chosen ones while they are added; Finish waits until none is still busy.
     val offeredApps: List<AppOffer> = emptyList(),
     val doneApps: List<AppInstall> = emptyList(),
+    // Bloatless 1.0.9: "Block ads" shown on the Customise sheet (Android 9+, BlockAds wired), and on Done how it ended (null: not ticked).
+    val blockAdsOffered: Boolean = false,
+    val doneBlockAds: BlockAdsResult? = null,
+    val blockAdsBusy: Boolean = false,   // while it runs on Done; Finish waits, as for the apps
     // 0.4.7 (HomeKept): the TV's brand as its facts say it, for the TV_REFUSES reason; which rows of
     // the plan are the TV's own home screen or its setup wizard (the Customise sheet's words for
     // them); PatchWall when it is on the TV, and whether keeping it on would keep the TV's own home
@@ -262,6 +267,8 @@ class SetupDeps(
     val store: StoreRules = StoreRules.FULL,
     // Bloatless 1.0.6: the apps "Apps to add" offers (SetupApps), from the shipped module index; null offers none.
     val apps: SetupApps? = null,
+    // Bloatless 1.0.9: runs "Block ads" after the clean-up; null offers no switch.
+    val blockAds: BlockAds? = null,
     // 0.3.2 B1: where the home screen switch decision is kept for the TV report; null keeps none.
     val homeDecisions: HomeDecisions? = null,
     // Test build: candidate lists (CandidateLists); null, or a build without them, never offers one.
@@ -557,6 +564,7 @@ class SetupMachine(
             is SetupIntent.KeepDebuggingOn -> editDraft { it.copy(keepDebuggingOn = event.on) }
             is SetupIntent.ShowOnTv -> editDraft { it.copy(curtain = event.on) }
             is SetupIntent.HomeHelper -> if (deps.homeHelper) editDraft { it.copy(homeHelper = event.on) }
+            is SetupIntent.BlockAds -> if (mutableExtras.value.blockAdsOffered) editDraft { it.copy(blockAds = event.on) }
             is SetupIntent.AddApp -> if (mutableExtras.value.offeredApps.any { it.id == event.id }) {
                 editDraft { d -> d.copy(apps = if (event.on) d.apps + event.id else d.apps - event.id) }
             }
@@ -1067,7 +1075,8 @@ class SetupMachine(
                         dockColumns = columns, look = sheet, ownPicture = own, ownDim = saved?.dim ?: OwnPicture.DEFAULT_DIM,
                         newPicture = photo?.ref, newDim = photo?.dim ?: OwnPicture.DEFAULT_DIM, waiting = DockLayers.waiting(kept.size, columns),
                         brand = LogCodes.clean(deviceFacts?.brand ?: snap.facts.brand, 40), homeRoles = roles, patchWall = patchWall, patchWallHoldsHome = holds,
-                        reportSentAtMs = sent?.atMs, offeredApps = offeredApps(snap.facts))
+                        reportSentAtMs = sent?.atMs, offeredApps = offeredApps(snap.facts),
+                        blockAdsOffered = deps.blockAds != null && snap.facts.sdk >= BlockAdsSpec.MIN_SDK)
                 }
                 send(Ev.PlanReady(record.id, r.plan, draft.level))
             }
@@ -1344,6 +1353,7 @@ class SetupMachine(
         // the TV" sends it again. The same steps as the log's and the report's "look not sent" line.
         val lookFailed = homeOn && skipped.any { RunLines.isLookSend(it) }
         val chosenApps = record.wizard?.apps.orEmpty()   // Bloatless 1.0.6: read before the draft ends below
+        val chosenBlockAds = record.wizard?.blockAds == true   // Bloatless 1.0.9: likewise
         val done = record.copy(
             wizard = null,
             launcher = if (homeOn) LauncherState(launcher.versionCode, launcher.signer, digest ?: record.launcher?.overlayDigest, digest ?: record.launcher?.ourOverlayDigest)
@@ -1400,6 +1410,13 @@ class SetupMachine(
             if (homeOn && !lookFailed && setupHome?.digest?.let { it == digest } == true) {
                 attempt { deps.prober.screenshot(s) }.getOrNull()?.let { png -> mutableExtras.update { it.copy(doneShot = png) } }
             }
+            // Bloatless 1.0.9: "Block ads", after the clean-up and before the apps; on a failed check it puts the DNS back itself.
+            val blockAds = deps.blockAds
+            if (chosenBlockAds && blockAds != null && f?.status != RunStatus.ABANDONED) {
+                mutableExtras.update { it.copy(blockAdsBusy = true) }
+                val r = attempt { blockAds.set(done, s, on = true) }.getOrDefault(BlockAdsResult.FAILED)
+                mutableExtras.update { it.copy(doneBlockAds = r, blockAdsBusy = false) }
+            }
             // Bloatless 1.0.6: the apps ticked under "Apps to add", one by one, while debugging is still on.
             if (chosenApps.isNotEmpty() && f?.status != RunStatus.ABANDONED) installApps(done, s, chosenApps)
         }
@@ -1410,7 +1427,7 @@ class SetupMachine(
         if (!deps.store.addOns || facts.installRefusal) emptyList()
         else deps.apps?.let { a -> runCatching { a.offered(facts) }.getOrDefault(emptyList()) }.orEmpty()
 
-    private fun appsBusy(): Boolean = mutableExtras.value.doneApps.any { it.step in BUSY_APP_STEPS }
+    private fun appsBusy(): Boolean = mutableExtras.value.blockAdsBusy || mutableExtras.value.doneApps.any { it.step in BUSY_APP_STEPS }
 
     private suspend fun installApps(record: Tv, s: TvSession, chosen: Set<String>) {
         val apps = deps.apps ?: return

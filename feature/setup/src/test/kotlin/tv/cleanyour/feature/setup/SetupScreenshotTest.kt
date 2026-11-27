@@ -124,7 +124,7 @@ class SetupScreenshotTest(private val shot: Shot, private val variant: Variant) 
         private fun suppressions(shot: Shot): Matcher<in AccessibilityViewCheckResult> =
             // Bloatless 1.0.6: customise_sheet_apps draws the whole sheet unframed; at 200% font it runs past the
             // 2000dp canvas and ATF measures the clipped last row. Its rows are checked whole in the other variants.
-            if (shot.name == "customise_sheet_custom" || shot.name == "customise_sheet_apps") AccessibilityCheckResultUtils.matchesChecks(Matchers.equalTo(TouchTargetSizeCheck::class.java))
+            if (shot.name == "customise_sheet_custom" || shot.name == "customise_sheet_apps" || shot.name == "customise_sheet_block_ads") AccessibilityCheckResultUtils.matchesChecks(Matchers.equalTo(TouchTargetSizeCheck::class.java))
             else Matchers.not(Matchers.anything())
 
         @JvmStatic

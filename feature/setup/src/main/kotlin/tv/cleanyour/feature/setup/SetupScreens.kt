@@ -47,6 +47,7 @@ import kotlinx.coroutines.delay
 import tv.cleanyour.core.engine.HomeOutcome
 import tv.cleanyour.core.engine.RunState
 import tv.cleanyour.core.flows.AppInstall
+import tv.cleanyour.core.flows.BlockAdsResult
 import tv.cleanyour.core.flows.AppStep
 import tv.cleanyour.core.flows.AppChoice
 import tv.cleanyour.core.flows.ChipState
@@ -588,6 +589,13 @@ internal fun ColumnScope.CustomiseContent(
         }
         Body(stringResource(R.string.customise_apps_note), Modifier.padding(start = 4.dp, top = 8.dp))
     }
+    // Bloatless 1.0.9: Block ads (AdGuard DNS as the TV's Private DNS), off until the person turns it on.
+    if (extras.blockAdsOffered) {
+        ListGroup(Modifier.padding(top = 16.dp)) {
+            SwitchRow(stringResource(R.string.customise_block_ads), extras.draft?.blockAds == true, { actions.intent(SetupIntent.BlockAds(it)) },
+                subtitle = stringResource(R.string.customise_block_ads_subtitle))
+        }
+    }
     // UX finding 11: the curtain cannot install on an older Android, and a TV that refuses other
     // home screens refuses it too, so the row is not offered there.
     val curtainPossible = kept?.block != HomeBlock.OLD_ANDROID && kept?.block != HomeBlock.TV_REFUSES
@@ -900,7 +908,7 @@ fun DoneScreen(state: SetupState.Done, extras: SetupExtras, actions: SetupAction
         topBar = { TopBar(extras) },
         bottomBar = {
             // Bloatless 1.0.6: Finish switches debugging off, so it waits for the apps being added.
-            val appsBusy = extras.doneApps.any { it.step in setOf(AppStep.WAITING, AppStep.DOWNLOADING, AppStep.CHECKING, AppStep.INSTALLING) }
+            val appsBusy = extras.blockAdsBusy || extras.doneApps.any { it.step in setOf(AppStep.WAITING, AppStep.DOWNLOADING, AppStep.CHECKING, AppStep.INSTALLING) }
             PrimaryButton(
                 when {
                     finishing == Finishing.SWITCHING -> stringResource(R.string.done_finishing)
@@ -956,6 +964,14 @@ fun DoneScreen(state: SetupState.Done, extras: SetupExtras, actions: SetupAction
                 }),
                 state = if (finishing == Finishing.SWITCHING) CheckState.PENDING else CheckState.DONE,
             )
+        }
+        // Bloatless 1.0.9: how Block ads ended (nothing when it was not ticked).
+        if (extras.blockAdsBusy) CheckLine(stringResource(R.string.done_block_ads_busy), state = CheckState.PENDING, modifier = Modifier.padding(top = 8.dp))
+        else when (extras.doneBlockAds) {
+            BlockAdsResult.ON, BlockAdsResult.UNCHANGED -> CheckLine(stringResource(R.string.done_block_ads_on), state = CheckState.DONE, modifier = Modifier.padding(top = 8.dp))
+            BlockAdsResult.NO_DNS -> CheckLine(stringResource(R.string.done_block_ads_no_dns), state = CheckState.NONE, modifier = Modifier.padding(top = 8.dp))
+            BlockAdsResult.FAILED -> CheckLine(stringResource(R.string.done_block_ads_failed), state = CheckState.NONE, modifier = Modifier.padding(top = 8.dp))
+            BlockAdsResult.OFF, null -> {}
         }
         if (extras.doneApps.isNotEmpty()) Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for (a in extras.doneApps) CheckLine(appLine(a), state = when (a.step) {

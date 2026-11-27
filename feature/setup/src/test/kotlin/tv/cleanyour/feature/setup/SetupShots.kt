@@ -471,6 +471,13 @@ object SetupShots {
                     NoSetupActions, rememberUndoSnackbarState(), {}, {}, initiallyOpen = emptyList())
             }
         },
+        // Bloatless 1.0.9: the Block ads switch, on.
+        Shot("customise_sheet_block_ads", 1500.dp) {
+            androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().background(CytTheme.colors.bg).padding(horizontal = 20.dp, vertical = 12.dp)) {
+                CustomiseContent(found(), customising.copy(blockAdsOffered = true, draft = customising.draft?.copy(blockAds = true), commands = emptyList()),
+                    NoSetupActions, rememberUndoSnackbarState(), {}, {}, initiallyOpen = emptyList())
+            }
+        },
         Shot("customise_sheet_custom") {
             Box(Modifier.fillMaxSize()) {
                 SheetFrame({ Setup(found(level = Level.CUSTOM)) }) {
@@ -683,6 +690,8 @@ object SetupShots {
             tv.cleanyour.core.flows.AppInstall("nuvio", "Nuvio", tv.cleanyour.core.flows.AppStep.ADDED, 100),
             tv.cleanyour.core.flows.AppInstall("smarttube", "SmartTube", tv.cleanyour.core.flows.AppStep.DOWNLOADING, 42),
             tv.cleanyour.core.flows.AppInstall("localsend", "LocalSend", tv.cleanyour.core.flows.AppStep.WAITING)))) },
+        Shot("done_block_ads_no_dns", 1000.dp) { Setup(done(), connected.copy(doneBlockAds = tv.cleanyour.core.flows.BlockAdsResult.NO_DNS)) },
+        Shot("done_block_ads_on", 1000.dp) { Setup(done(), connected.copy(doneBlockAds = tv.cleanyour.core.flows.BlockAdsResult.ON)) },
         Shot("done_restart_recommended") { Setup(done(recommended = true)) },
         // beta3 QA: a later run names the first restore point, the one Undo everything goes back to.
         Shot("done_restore_point_earlier") { Setup(done(restoreEarlier = true)) },
