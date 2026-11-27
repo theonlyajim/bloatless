@@ -321,7 +321,9 @@ fun AppRoot(graph: AppGraph, start: Dest, onExit: () -> Unit) {
                     val m = rememberMachine("phoneconnect:${key.self}") { graph.phoneConnect(it, key.self) }
                     val state by m.state.collectAsStateWithLifecycle()
                     if (key.self) PairingCodeNotification.Effect(context, onCode = { m.dispatch(tv.cleanyour.core.flows.PhoneConnectIntent.Code(it)) },
-                        show = state is tv.cleanyour.core.flows.PhoneConnectState.NeedsCode || state is tv.cleanyour.core.flows.PhoneConnectState.Failed)
+                        // From the moment the screen opens: the person goes to Settings next, and in the background this
+                        // screen's state stops being collected (the machine itself keeps running and takes the code).
+                        show = state !is tv.cleanyour.core.flows.PhoneConnectState.Pairing && state !is tv.cleanyour.core.flows.PhoneConnectState.Done)
                     LaunchedEffect(state) { (state as? tv.cleanyour.core.flows.PhoneConnectState.Done)?.let { d -> backStack.removeAt(backStack.lastIndex); go("phone/${d.id.value}") } }
                     tv.cleanyour.feature.phone.PhoneConnectScreen(state, key.self, m::dispatch, onBack = { go("back") })
                 }

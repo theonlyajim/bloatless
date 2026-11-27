@@ -182,10 +182,13 @@ class AppGraph(context: Context, val appVersion: String = versionOf(context), va
     val phones = tv.cleanyour.core.flows.PhoneRepository(documents)
     val phoneSessions = AdbSessionManager(tv.cleanyour.android.platform.PhoneSocketFactory(), signer,
         tls = tv.cleanyour.android.platform.AndroidTlsUpgrader(phoneKey), clock = clock, scope = workScope, log = { CytLog.i(it) })
-    val phoneAccess = tv.cleanyour.core.flows.PhoneAccess(phoneSessions, discovery, phones, clock, prober, tv.cleanyour.core.probe.DeviceKinds,
+    // Other phones (the shared discovery) and this phone's own services (self-mode), for the phone flows only.
+    val phoneDiscovery = tv.cleanyour.core.flows.MergedDiscovery(discovery, tv.cleanyour.android.platform.SelfAdbDiscovery(app))
+    val phoneAccess = tv.cleanyour.core.flows.PhoneAccess(phoneSessions, phoneDiscovery, phones, clock, prober, tv.cleanyour.core.probe.DeviceKinds,
         pairer = { host, port, code ->
             if (android.os.Build.VERSION.SDK_INT < 29) tv.cleanyour.core.flows.PairResult.Failed("needs Android 10 on this phone")
             else runCatching {
+                CytLog.i("phone: pairing on port $port")
                 val channel = tv.cleanyour.android.platform.AndroidTlsChannel.open(host, port, phoneKey)
                 when (val r = tv.cleanyour.adb.pairing.PairingClient(phoneKey).pair(channel, code)) {
                     is tv.cleanyour.adb.pairing.PairingResult.Paired -> tv.cleanyour.core.flows.PairResult.Paired(r.deviceGuid)
@@ -277,7 +280,7 @@ class AppGraph(context: Context, val appVersion: String = versionOf(context), va
     val phoneDeps get() = tv.cleanyour.core.flows.PhoneDeps(phones, phoneAccess, phoneProbe, runner, engine, ledger, snapshots,
         tv.cleanyour.core.flows.BlockAds(runner, engine, ledger, FlowLog { CytLog.i(it) }, onStarted = sessionEnd::touched),
         clock, FlowLog { CytLog.i(it) }, tv.cleanyour.core.model.PackageName(app.packageName), ::isSelf, prober)
-    fun phoneConnect(scope: CoroutineScope, self: Boolean) = tv.cleanyour.core.flows.PhoneConnectMachine(phoneAccess, discovery, scope, self, ::ownHosts)
+    fun phoneConnect(scope: CoroutineScope, self: Boolean) = tv.cleanyour.core.flows.PhoneConnectMachine(phoneAccess, phoneDiscovery, scope, self, ::ownHosts)
     fun phoneManage(scope: CoroutineScope, id: TvId) = tv.cleanyour.core.flows.PhoneManageMachine(phoneDeps, scope, id)
     fun switchedOff(scope: CoroutineScope, tvId: TvId) = SwitchedOffMachine(manageDeps, scope, tvId)
     fun leftovers(scope: CoroutineScope, tvId: TvId) = LeftoversMachine(manageDeps, scope, tvId)

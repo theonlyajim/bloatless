@@ -74,6 +74,7 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
     private data object Offline
     private data class Busy(val on: Boolean)
     private data class Result(val r: PhoneResult, val securitySettings: Boolean = false)
+    private data class BlockAdsNow(val tile: BlockAdsTile)
 
     init { scope.launch { connect() } }
 
@@ -111,13 +112,14 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
             val user = event.apps.map { it.pkg }.toSet()
             val relied = listOfNotNull(event.roles.keyboard, event.roles.sms, event.roles.dialer, event.roles.launcher, event.roles.assistant).toSet()
             state.copy(phone = event.phone, loading = false, offline = false, apps = event.apps, roles = event.roles,
-                suspicious = Suspicion.of(event.apps, event.roles, d.clock.nowMs()), inFront = event.front,
+                suspicious = Suspicion.of(event.apps.filter { it.pkg != d.ownPkg }, event.roles, d.clock.nowMs()), inFront = event.front,   // never Bloatless itself
                 who = event.front.firstOrNull { it.pkg in user && it.pkg != d.ownPkg && it.pkg !in relied },
                 sideloaders = event.sideloaders, sideloadBlocked = event.sideloadBlocked, blockAds = event.blockAds,
                 restorePointAtMs = event.restorePointAtMs, switchedOff = event.switchedOff)
         }
         Offline -> state.copy(loading = false, offline = true)
         is Busy -> state.copy(busy = event.on)
+        is BlockAdsNow -> state.copy(blockAds = event.tile)
         is Result -> state.copy(lastResult = event.r, securitySettingsNeeded = state.securitySettingsNeeded || event.securitySettings)
         is PhoneManageIntent.Act -> if (event.verb == PhoneVerb.REMOVE && !state.busy) state.copy(confirmRemove = event.pkg) else state
         is PhoneManageIntent.ConfirmRemove, PhoneManageIntent.CancelRemove -> state.copy(confirmRemove = null)
@@ -132,9 +134,12 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
             PhoneManageIntent.RefreshWho -> work { s -> PhoneResult.DONE.also { load(s) } }
             is PhoneManageIntent.SetBlockAds -> work { s ->
                 val phone = after.phone ?: return@work PhoneResult.FAILED
+                // The switch shows what the tap did (the TV's Manage keeps its tapped state the same way).
                 when (d.blockAds?.set(phone, s, event.on)) {
-                    BlockAdsResult.ON, BlockAdsResult.OFF, BlockAdsResult.UNCHANGED -> PhoneResult.DONE
-                    BlockAdsResult.NO_DNS -> PhoneResult.BLOCK_ADS_NO_DNS
+                    BlockAdsResult.ON -> PhoneResult.DONE.also { send(BlockAdsNow(BlockAdsTile.ON)) }
+                    BlockAdsResult.OFF -> PhoneResult.DONE.also { send(BlockAdsNow(BlockAdsTile.OFF)) }
+                    BlockAdsResult.UNCHANGED -> PhoneResult.DONE.also { send(BlockAdsNow(if (event.on) BlockAdsTile.ON else BlockAdsTile.OFF)) }
+                    BlockAdsResult.NO_DNS -> PhoneResult.BLOCK_ADS_NO_DNS.also { send(BlockAdsNow(BlockAdsTile.OFF)) }
                     else -> PhoneResult.FAILED
                 }
             }

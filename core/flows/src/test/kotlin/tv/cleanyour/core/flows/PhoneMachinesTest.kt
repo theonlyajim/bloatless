@@ -82,6 +82,20 @@ class PhoneMachinesTest {
         assertEquals(pairing, assertIs<PhoneConnectState.NeedsCode>(m.state.value).pairing, "the phone's own service, not another phone's")
     }
 
+    // Emulator run: each "Pair with code" dialog has a new port and mDNS may first report an older one;
+    // the screen must follow the newest port for the same service, or pairing hits a closed port.
+    @Test fun aNewerPortForTheSameServiceIsFollowed() = runTest {
+        val (h, access) = harness()
+        val m = PhoneConnectMachine(access, h.discovery, backgroundScope, self = true, ownHosts = { setOf(HOST) })
+        h.discovery.emit(DiscoveryEvent.Found(FoundTv(HOST, null, null, setOf(DiscoverySource.ADB_TLS_PAIRING), null, ServiceRef("adb-X", HOST, 39543), null, now)))
+        settle()
+        h.discovery.emit(DiscoveryEvent.Updated(FoundTv(HOST, null, null, setOf(DiscoverySource.ADB_TLS_PAIRING), null, ServiceRef("adb-X", HOST, 40931), connect, now)))
+        settle()
+        val s = assertIs<PhoneConnectState.NeedsCode>(m.state.value)
+        assertEquals(40931, s.pairing.port)
+        assertEquals(connect, s.connect)
+    }
+
     private suspend fun kotlinx.coroutines.test.TestScope.paired(h: Harness, access: PhoneAccess): TvId =
         assertIs<PairOutcome.Saved>(access.pairAndSave(pairing, connect, "482913", self = false)).phone.id
 
@@ -118,6 +132,14 @@ class PhoneMachinesTest {
         val m = PhoneManageMachine(deps(h, access, FakePhoneProbe(listOf(app(wa)))), backgroundScope, id); settle()
         m.dispatch(PhoneManageIntent.SetBlockAds(true)); settle()
         assertTrue(h.planner.requests.any { it is PlanRequest.BlockAds && it.on })
+        // Emulator run: the switch stayed off after turning it on, so the next tap asked for "on" again.
+        assertEquals(BlockAdsTile.ON, m.state.value.blockAds, "the switch shows what the tap did")
+    }
+
+    @Test fun bloatlessItselfIsNeverListedAsSuspicious() = runTest {
+        val (h, access) = harness(); val id = paired(h, access)
+        val m = PhoneManageMachine(deps(h, access, FakePhoneProbe(listOf(app(own, draws = true), app(game, draws = true)))), backgroundScope, id); settle()
+        assertEquals(listOf(game), m.state.value.suspicious.map { it.app.pkg })
     }
 
     @Test fun blockingSideloadNamesEveryAppThatMayInstall() = runTest {

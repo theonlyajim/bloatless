@@ -51,6 +51,9 @@ class PhoneConnectMachine(
         is Seen -> when (state) {
             is PhoneConnectState.Choosing -> if (self) PhoneConnectState.NeedsCode("This phone", event.pairing, event.connect, true)
                 else state.copy(seen = state.seen.filterNot { it.first.name == event.pairing.name } + (event.pairing to event.connect))
+            // Each "Pair with code" dialog opens a new port, and mDNS may report an older one first: follow the newest.
+            is PhoneConnectState.NeedsCode -> if (event.pairing.name == state.pairing.name) state.copy(pairing = event.pairing, connect = event.connect ?: state.connect) else state
+            is PhoneConnectState.Failed -> if (event.pairing.name == state.pairing.name) state.copy(pairing = event.pairing, connect = event.connect ?: state.connect) else state
             else -> state
         }
         is PhoneConnectIntent.Pick -> PhoneConnectState.NeedsCode(event.pairing.name, event.pairing, event.connect, self)
