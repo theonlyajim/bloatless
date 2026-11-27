@@ -138,7 +138,7 @@ com.aetherpal.attdh.zte	R	CARRIER	Zte		Device Help for AT&T ZTE devices. Develop
 com.agui.app.memtester	R	BRAND	Memory tester		Hidden test menu. Used in diagnostics, normally invoked by MMI(Man-Machine Interface) Codes
 com.agui.batterystatsdumper	A	BRAND	Battery Stats Dumper		Lets you check and clear battery usage statistics. Enter *#*#010#*#* in the dial pad to access this hidden menu.
 com.agui.game	R	BRAND	Game mode		Blocks calls & notifications when selected APP's are open
-com.agui.newsos	R	BRAND	SOS		Notify emergency contacts. When triggered, will also put the phone in a low comsumption mode
+com.agui.newsos	A	BRAND	SOS		Notify emergency contacts. When triggered, will also put the phone in a low comsumption mode
 com.agui.nfc	R	BRAND	NFC card emulation		NFC card emulation: simulates various types of unencrypted entrance cards.
 com.agui.screenshot	A	BRAND	Screenshot		Screenshot utility triggered when double tapping the Red Button
 com.agui.studentmodel	R	BRAND	Student Mode		Locks down your phone to reduce distractions
@@ -942,7 +942,7 @@ com.google.android.apps.bard	R	GOOGLE	Google Gemini, safe to remove		Google Gemi
 com.google.android.apps.betterbug	R	BRAND	Android Beta Feedback		Available on Beta Android Pixel Phones.
 com.google.android.apps.blogger	R	GOOGLE	Google blogger app		Google blogger app
 com.google.android.apps.books	R	GOOGLE	Google Play Books		Google Play Books
-com.google.android.apps.cameralite	R	GOOGLE	Camera Go		Camera Go. Probably safe to remove as long as you have another camera app.
+com.google.android.apps.cameralite	A	GOOGLE	Camera Go		Camera Go. Probably safe to remove as long as you have another camera app.
 com.google.android.apps.carrier.carrierwifi	A	BRAND	WiFi Provisioner		On the code I found only: OpenRoaming is a network of free and secure Wi-Fi hotspots.
 com.google.android.apps.carrier.log	R	BRAND	Carrier App Logging		Require google play services Logs everything.
 com.google.android.apps.cbrsnetworkmonitor	R	BRAND	Cbrsnetworkmonitor		it's used for spying on you. (citizen broadband network monitor) Require google play services and have location permission.
@@ -1497,7 +1497,7 @@ com.huawei.securitypluginbase	R	BRAND	HwSecurityPluginBase		Antivirus Service su
 com.huawei.skytone	R	BRAND	SkyTone Data Service		SkyTone Data Service. Frameworks to 'com.huawei.hiskytone' SkyTone Overseas Data Service.
 com.huawei.smarthome	R	BRAND	AI Life		Require Logging in to your Huawei ID, HMSCore. It's app that lets your control and manage routers and audio accessories.
 com.huawei.smartlocation	R	ADS	Huawei Indoor Positioning Services		Chinese Tracking Location.
-com.huawei.sos	R	BRAND	SOS		Emergency things.
+com.huawei.sos	A	BRAND	SOS		Emergency things.
 com.huawei.soundrecorder	A	BRAND	Sound Recorder app		Sound Recorder app.
 com.huawei.spaceservice	R	BRAND	Huawei Geofence Services		Uses Chinese Location.
 com.huawei.stylus.floatmenu	R	BRAND	AI Lens		AI Lens. Shop for objects that you take a picture of.
@@ -2538,7 +2538,7 @@ com.qualcomm.qti.confdialer	A	PARTNER	ConfDialer		LTE Conferencing Service.
 com.qualcomm.qti.devicestatisticsservice	R	PARTNER	Devicestatisticsservice		Device statistics service Statistics of the phone's usage:data, Wifi, battery, the use of various software, number of SMS and emails sent, etc.
 com.qualcomm.qti.dynamicddsservice	A	PARTNER	Dynamic DDS Service		DDS = Direct Digital Synthesizer. Supposedly useful for testing, communication and frequency sweep applications.
 com.qualcomm.qti.improvetouch.service	A	PARTNER	Improvetouch		A improve touch things was found in the code, but it is not available to users, only to developers.
-com.qualcomm.qti.ims	R	PARTNER	Ims		Hidden IMS Settings activity not available for users. In this app you can only turn on option: Auto reject incoming calls.
+com.qualcomm.qti.ims	A	PARTNER	Ims		Hidden IMS Settings activity not available for users. In this app you can only turn on option: Auto reject incoming calls.
 com.qualcomm.qti.loadcarrier	R	PARTNER	CarrierLoadService		Have only things like a: Find carrier, carrier switch. it's useless.
 com.qualcomm.qti.lpa	A	PARTNER	lpa = Local Profile Assistants		Runs on boot, but not in the background beyond that.
 com.qualcomm.qti.modemtestmode	R	PARTNER	Modem test		Modem test

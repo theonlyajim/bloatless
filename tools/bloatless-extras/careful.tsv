@@ -1,0 +1,6 @@
+# Packages UAD-ng marks Recommended that Bloatless shows unticked (Advanced) instead: switching them off
+# can break calls, the only camera, or emergency features on some phones. package<TAB>why
+com.qualcomm.qti.ims	VoLTE and Wi-Fi calling on Qualcomm phones
+com.google.android.apps.cameralite	the only camera app on Android Go phones
+com.huawei.sos	emergency SOS
+com.agui.newsos	emergency SOS

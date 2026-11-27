@@ -74,6 +74,7 @@
     <string name="extras_card_button">Review and clean</string>
     <string name="extras_title">Brand extras</string>
     <string name="extras_sub">{ticked} of {total} apps ticked · all can be put back</string>
+    <string name="extras_row_sub">{off, plural, =0 {Nothing ticked} one {# app switched off} other {# apps switched off}}</string>
     <string name="extras_none">Nothing to switch off on this phone.</string>
     <string name="extras_group_ads">Ads and tracking</string>
     <string name="extras_group_brand">{brand} apps</string>

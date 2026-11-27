@@ -91,6 +91,16 @@ class BrandExtrasTest {
         assertNull(BrandExtras.blockedBy(x, pkgs("com.brand.x", off = listOf("com.brand.y")), setOf(p("com.brand.x"))), "Y already off")
     }
 
+    // Final review 1: the engine refuses persistent packages and home screens; the screen must not list them.
+    @Test fun theEngineRulesApply() {
+        val persistent = pkgs("com.ads.one", "com.brand.y") + (p("com.ads.one") to state(true).copy(persistent = true))
+        val snap = tv.cleanyour.testing.fixtures.Samples.snapshot(packages = persistent)
+        val v = BrandExtras.view(catalog, persistent, roles, false, own, emptySet(), snap)
+        assertTrue(p("com.ads.one") !in v.listed, "persistent")
+        assertTrue(p("com.brand.y") in v.listed)
+        assertTrue(BrandExtras.offRefusal(p("com.ads.one"), catalog, persistent, roles, false, own, snap) != null)
+    }
+
     @Test fun emptyViewHasNoGroups() {
         val v = view(pkgs("com.unrelated.app"))
         assertEquals(emptyList(), v.main)

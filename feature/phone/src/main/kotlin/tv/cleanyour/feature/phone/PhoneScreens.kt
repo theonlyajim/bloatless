@@ -306,11 +306,16 @@ private fun PhoneMain(state: PhoneManageState, onIntent: (PhoneManageIntent) -> 
     ))
     ResultNote(state)
     // Bloatless 1.2.0: brand extras, only when the phone has some still switched on.
-    if (state.extras.listed.isNotEmpty()) ListGroup(Modifier.padding(top = 12.dp)) {
+    // The card only when something is ticked (the spec: no card at 0); otherwise a plain row, so More and
+    // "Switched off" (Turn back on) stay one tap away.
+    if (state.extrasTicks.isNotEmpty()) ListGroup(Modifier.padding(top = 12.dp)) {
         ListRow(stringResource(R.string.extras_card_title), subtitle = msg(R.string.extras_card_body, "count" to state.extrasTicks.size, "brand" to brandOf(state)),
             leading = { IconTile(CytIcons.Shield) }, emphasised = true, onClick = onExtras, chevron = false)
         ListDivider()
         LinkRow(stringResource(R.string.extras_card_button), onExtras)
+    } else if (state.extras.listed.isNotEmpty() || state.extras.switchedOff.isNotEmpty()) ListGroup(Modifier.padding(top = 12.dp)) {
+        ListRow(stringResource(R.string.extras_title), subtitle = msg(R.string.extras_row_sub, "off" to state.extras.switchedOff.size),
+            leading = { IconTile(CytIcons.Shield) }, onClick = onExtras)
     }
     ListGroup(Modifier.padding(top = 12.dp)) {
         ListRow(stringResource(R.string.phone_who), subtitle = stringResource(R.string.phone_who_sub), leading = { IconTile(CytIcons.Search) }, onClick = { onIntent(PhoneManageIntent.RefreshWho); onWho() })

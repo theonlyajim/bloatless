@@ -714,7 +714,10 @@ class DefaultPlanner(
         fun brandExtras(r: PlanRequest.BrandExtras) {
             val pkgs = snapshot.packages
             val plan = r.off.toSet()
-            for (pkg in r.off + r.on) {
+            for (pkg in r.off) {
+                BrandExtras.offRefusal(pkg, r.catalog, pkgs, r.roles, r.self, r.ownPkg, snapshot)?.let { refuse("${pkg.value}: $it"); return }
+            }
+            for (pkg in r.on) {
                 BrandExtras.refusal(pkg, r.catalog, pkgs, r.roles, r.self, r.ownPkg)?.let { refuse("${pkg.value}: $it"); return }
             }
             for (pkg in r.off) {

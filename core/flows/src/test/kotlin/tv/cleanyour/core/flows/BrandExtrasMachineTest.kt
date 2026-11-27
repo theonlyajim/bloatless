@@ -38,6 +38,8 @@ class BrandExtrasMachineTest {
         com.brand.ads2	R	ADS	Ads 2		a2
         com.brand.adv	A	BRAND	Adv		b
         com.brand.off	R	BRAND	Off		c
+        com.brand.x	R	BRAND	X	com.brand.y	needs y
+        com.brand.y	R	BRAND	Y		y
     """.trimIndent() + "\n")
 
     private class Probe : PhoneProbe {
@@ -115,6 +117,41 @@ class BrandExtrasMachineTest {
         val r = h.planner.requests.filterIsInstance<PlanRequest.BrandExtras>().single()
         assertEquals(emptyList(), r.off)
         assertEquals(listOf(c), r.on)
+    }
+
+    // Final review 2: unticking the app that needs X drops X too (it is blocked again).
+    @Test fun untickingTheNeederDropsTheNeeded() = runTest {
+        val x = p("com.brand.x"); val y = p("com.brand.y")
+        val (h, access, id) = setUp(mapOf(x to sys(true), y to sys(true)))
+        val m = machine(h, access, id, backgroundScope); settle()
+        m.dispatch(PhoneManageIntent.ToggleExtra(x)); settle()
+        assertEquals(setOf(x, y), m.state.value.extrasTicks)
+        m.dispatch(PhoneManageIntent.ToggleExtra(y)); settle()
+        assertEquals(emptySet(), m.state.value.extrasTicks, "X is blocked once Y stays on")
+        m.dispatch(PhoneManageIntent.ToggleGroup(ExtraGroup.BRAND, more = true)); settle()
+        assertTrue(x !in m.state.value.extrasTicks, "a group tick leaves blocked rows out")
+    }
+
+    // Final review 3: a later visit reads the phone again, not the last stored snapshot.
+    @Test fun aLaterVisitReadsThePhoneAgain() = runTest {
+        val (h, access, id) = setUp(phone)
+        val newer = phone + (c to sys(true))   // an OTA turned Off back on
+        h.prober.snapshotFor = { r: SnapshotReason -> Samples.snapshot(tvId = id, packages = newer, reason = r, takenAtMs = Samples.NOW_MS + 5_000) }
+        val m = machine(h, access, id, backgroundScope); settle()
+        assertTrue(m.state.value.extras.switchedOff.isEmpty())
+        assertTrue(c in m.state.value.extras.listed)
+    }
+
+    // Final review 4: what the person unticked stays unticked after a reload (Turn back on reloads).
+    @Test fun anUntickSurvivesAReload() = runTest {
+        val (h, access, id) = setUp(phone)
+        val m = machine(h, access, id, backgroundScope); settle()
+        m.dispatch(PhoneManageIntent.ToggleExtra(a)); settle()
+        h.planner.respond = { r, _ -> PlanResult.Ok(h.plan(if (r is PlanRequest.BrandExtras) listOf(Op.Enable(c)) else emptyList(), kind = PlanKind.PHONE_ACTION, id = "01FAKEPHONE000000000000072")) }
+        m.dispatch(PhoneManageIntent.TurnBackOn(c)); settle()
+        assertEquals(PhoneResult.DONE, m.state.value.lastResult, "the run happened, and the page loaded again")
+        assertTrue(a !in m.state.value.extrasTicks)
+        assertTrue(d2 in m.state.value.extrasTicks)
     }
 
     @Test fun xiaomiRefusalShowsTheNoteOnExtras() = runTest {

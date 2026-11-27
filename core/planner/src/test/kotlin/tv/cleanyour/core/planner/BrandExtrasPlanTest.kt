@@ -63,6 +63,11 @@ class BrandExtrasPlanTest {
         assertEquals(listOf<Op>(Op.Disable(x), Op.Disable(y)), plan(req(off = listOf(x, y)), phone).steps.map { it.op })
     }
 
+    @Test fun persistentIsRefused() {
+        val snap = snapshot(extra = mapOf(a to sys(EnabledState.ENABLED).copy(persistent = true)))
+        assertTrue(refused(req(off = listOf(a)), snap).isNotEmpty())
+    }
+
     @Test fun systemSwitchOnStaysRefusedInPhoneAction() {
         val r = PlanRequest.PhoneAction(PhoneVerb.SWITCH_ON, listOf(c), emptyList(), roles, false, own)
         assertTrue(refused(r, phone).any { "a system app (not changed in this version)" in it })

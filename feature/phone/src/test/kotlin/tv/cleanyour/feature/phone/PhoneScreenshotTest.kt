@@ -73,6 +73,8 @@ object PhoneShots {
         Shot("phone_manage_refused", 1000.dp) { PhoneManageScreen(manage.copy(lastResult = tv.cleanyour.core.flows.PhoneResult.REFUSED, lastReason = "com.swiftkey.keyboard: used by the phone"), {}, {}) },
         Shot("phone_manage_extras_card", 1100.dp) { PhoneManageScreen(withExtras, {}, {}) },
         Shot("phone_extras", 1400.dp) { PhoneManageScreen(withExtras, {}, {}, initialPage = PhonePage.EXTRAS) },
+        Shot("phone_manage_extras_nothing_ticked", 1100.dp) { PhoneManageScreen(withExtras.copy(extrasTicks = emptySet()), {}, {}) },
+        Shot("phone_manage_extras_only_off", 1100.dp) { PhoneManageScreen(withExtras.copy(extras = tv.cleanyour.core.planner.ExtrasView(emptyList(), emptyList(), listOf(notes)), extrasTicks = emptySet()), {}, {}) },
         Shot("phone_extras_none") { PhoneManageScreen(manage, {}, {}, initialPage = PhonePage.EXTRAS) },
         Shot("phone_who", 1000.dp) { PhoneManageScreen(manage, {}, {}, initialPage = PhonePage.WHO) },
         Shot("phone_suspicious", 1200.dp) { PhoneManageScreen(manage, {}, {}, initialPage = PhonePage.SUSPICIOUS) },

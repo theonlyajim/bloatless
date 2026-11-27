@@ -36,5 +36,8 @@ class PhoneExtrasTest {
         assertEquals(ExtraGroup.ADS, c.entries.getValue(PackageName("com.miui.msa.global")).group)
         assertEquals("GetApps", c.entries.getValue(PackageName("com.xiaomi.mipicks")).name)
         assertTrue(PackageName("com.google.android.gms") !in c.entries, "Expert entries are not bundled")
+        // Final review 5: the only camera on Android Go phones, and VoLTE calls: never ticked by default.
+        assertEquals(ExtraTier.ADVANCED, c.entries.getValue(PackageName("com.google.android.apps.cameralite")).tier)
+        assertEquals(ExtraTier.ADVANCED, c.entries.getValue(PackageName("com.qualcomm.qti.ims")).tier)
     }
 }

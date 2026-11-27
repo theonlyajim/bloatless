@@ -12,7 +12,7 @@ facts.tsv says ads/tracking or the description talks about ads, analytics, telem
 else BRAND (UAD Oem), PARTNER (Misc), GOOGLE, CARRIER or AOSP. name: names.tsv, else a short first
 line of the description, else the package id's last part.
 
-    python3 -I tools/bloatless-extras/make.py uad_lists.json facts.tsv names.tsv out.tsv --commit SHA
+    python3 -I tools/bloatless-extras/make.py uad_lists.json facts.tsv names.tsv out.tsv --commit SHA --careful careful.tsv
 
 Stdlib only. See README.md beside this file for refreshing the list.
 """
@@ -98,6 +98,7 @@ def main():
     ap.add_argument("facts")
     ap.add_argument("names")
     ap.add_argument("out")
+    ap.add_argument("--careful", default=None, help="careful.tsv: Recommended packages shown unticked (Advanced)")
     ap.add_argument("--commit", required=True)
     a = ap.parse_args()
     if not re.fullmatch(r"[0-9a-f]{7,40}", a.commit):
@@ -106,6 +107,7 @@ def main():
         uad = json.load(f)
     categories = {k: v[2] for k, v in read_tsv(a.facts, 4).items()}
     names = {k: v[0] for k, v in read_tsv(a.names, 2).items()}
+    careful = set(read_tsv(a.careful, 2)) if a.careful else set()
     rows, dropped = [], 0
     for pkg in sorted(uad):
         e = uad[pkg]
@@ -115,7 +117,10 @@ def main():
             dropped += 1
             print(f"warning: not a package id: {pkg!r}", file=sys.stderr)
             continue
-        rows.append(row(pkg, e, categories, names))
+        r = row(pkg, e, categories, names)
+        if pkg in careful:
+            r[1] = "A"   # Bloatless's own safety overlay: never ticked by default
+        rows.append(r)
     with open(a.out, "w", encoding="utf-8") as f:
         f.write(f"# uad-ng {a.commit[:7]} schema 1\n")
         for r in rows:

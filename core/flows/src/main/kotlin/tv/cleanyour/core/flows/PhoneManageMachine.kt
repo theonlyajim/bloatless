@@ -86,7 +86,7 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
 
     private data class Loaded(val phone: Tv, val apps: List<PhoneApp>, val roles: PhoneRoles, val front: List<InFront>, val sideloaders: List<PackageName>,
         val blockAds: BlockAdsTile, val restorePointAtMs: Long?, val switchedOff: Int, val sideloadBlocked: Boolean,
-        val packages: Map<PackageName, tv.cleanyour.core.model.PackageState>)
+        val snapshot: tv.cleanyour.core.model.Snapshot?)
     private data object Offline
     private data class Busy(val on: Boolean)
     private data class Result(val r: PhoneResult, val securitySettings: Boolean = false, val reason: String? = null)
@@ -102,6 +102,8 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
         if (d.engine.runState(id).value is tv.cleanyour.core.engine.RunState.Paused) attempt { d.engine.abandon(id) }
         // The restore point's first read, before any change (as Setup reads a TV's BASELINE).
         if (attempt { d.snapshots.baseline(id) }.getOrNull() == null) attempt { d.snapshots.save(d.prober.snapshot(s, tv.cleanyour.core.model.SnapshotReason.BASELINE)) }
+        // Each visit reads the phone again: an OTA may have turned apps back on or added new ones (final review 3).
+        else attempt { d.runner.freshSnapshot(s) }
         load(s)
     }
 
@@ -125,7 +127,7 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
         val packages = latest?.packages.orEmpty()
         val off = changes.mapNotNull { (it.op as? Op.Disable)?.pkg }.toSet().count { p ->
             packages[p]?.let { !BrandExtras.isOn(it) } ?: (apps.firstOrNull { it.pkg == p }?.enabled == false) }
-        send(Loaded(phone, apps, roles, front, sideloaders, tile, attempt { d.snapshots.baseline(id) }.getOrNull()?.takenAtMs, off, denied.isNotEmpty(), packages))
+        send(Loaded(phone, apps, roles, front, sideloaders, tile, attempt { d.snapshots.baseline(id) }.getOrNull()?.takenAtMs, off, denied.isNotEmpty(), latest))
     }
 
     override fun reduce(state: PhoneManageState, event: Any): PhoneManageState = when (event) {
@@ -137,17 +139,20 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
                 who = event.front.firstOrNull { it.pkg in user && it.pkg != d.ownPkg && it.pkg !in relied },
                 sideloaders = event.sideloaders, sideloadBlocked = event.sideloadBlocked, blockAds = event.blockAds,
                 restorePointAtMs = event.restorePointAtMs, switchedOff = event.switchedOff).let { st ->
-                extrasPackages = event.packages
+                extrasSnapshot = event.snapshot
                 extrasSelf = d.isSelf(event.phone)
-                val ticks = BrandExtras.defaultTicks(extrasView(st, emptySet()))
-                st.copy(extras = extrasView(st, ticks), extrasTicks = ticks)
+                // The defaults, with what the person ticked or unticked kept across reloads (final review 4).
+                val first = extrasView(st, emptySet())
+                retick(st, (BrandExtras.defaultTicks(first) + manualOn - manualOff).filter { it in first.listed }.toSet())
             }
         }
         is PhoneManageIntent.ToggleExtra -> if (event.pkg !in state.extras.listed) state else
-            retick(state, if (event.pkg in state.extrasTicks) state.extrasTicks - event.pkg else state.extrasTicks + event.pkg)
+            retick(state, if (event.pkg in state.extrasTicks) unticked(state.extrasTicks, setOf(event.pkg)) else ticked(state.extrasTicks, setOf(event.pkg)))
         is PhoneManageIntent.ToggleGroup -> {
-            val rows = (if (event.more) state.extras.more else state.extras.main).filter { it.group == event.group }.flatMap { it.rows }.map { it.entry.pkg }.toSet()
-            retick(state, if (rows.all { it in state.extrasTicks }) state.extrasTicks - rows else state.extrasTicks + rows)
+            // Blocked rows (needed by an app that stays on) are left out of a group tick (final review 2).
+            val rows = (if (event.more) state.extras.more else state.extras.main).filter { it.group == event.group }.flatMap { it.rows }
+                .filter { it.neededBy == null }.map { it.entry.pkg }.toSet()
+            retick(state, if (rows.all { it in state.extrasTicks }) unticked(state.extrasTicks, rows) else ticked(state.extrasTicks, rows))
         }
         Offline -> state.copy(loading = false, offline = true)
         is Busy -> state.copy(busy = event.on)
@@ -210,13 +215,23 @@ class PhoneManageMachine(private val d: PhoneDeps, scope: CoroutineScope, privat
     }
 
     // The brand extras page's inputs from the last load: every package with its state, and self-mode.
-    @Volatile private var extrasPackages: Map<PackageName, tv.cleanyour.core.model.PackageState> = emptyMap()
+    @Volatile private var extrasSnapshot: tv.cleanyour.core.model.Snapshot? = null
     @Volatile private var extrasSelf = false
+    // What the person ticked or unticked by hand, kept over reloads (Turn back on and Switch off reload the page).
+    @Volatile private var manualOn: Set<PackageName> = emptySet()
+    @Volatile private var manualOff: Set<PackageName> = emptySet()
 
     private fun extrasView(st: PhoneManageState, ticks: Set<PackageName>): ExtrasView =
-        BrandExtras.view(d.extras, extrasPackages, st.roles, extrasSelf, d.ownPkg, ticks)
+        BrandExtras.view(d.extras, extrasSnapshot?.packages.orEmpty(), st.roles, extrasSelf, d.ownPkg, ticks, extrasSnapshot)
 
-    private fun retick(st: PhoneManageState, ticks: Set<PackageName>) = st.copy(extrasTicks = ticks, extras = extrasView(st, ticks))
+    private fun ticked(ticks: Set<PackageName>, pkgs: Set<PackageName>): Set<PackageName> { manualOn = manualOn + pkgs; manualOff = manualOff - pkgs; return ticks + pkgs }
+    private fun unticked(ticks: Set<PackageName>, pkgs: Set<PackageName>): Set<PackageName> { manualOff = manualOff + pkgs; manualOn = manualOn - pkgs; return ticks - pkgs }
+
+    // A blocked row is never ticked: one that becomes blocked by an untick drops out (final review 2).
+    private fun retick(st: PhoneManageState, ticks: Set<PackageName>): PhoneManageState {
+        val settled = BrandExtras.settle(d.extras, extrasSnapshot?.packages.orEmpty(), ticks)
+        return st.copy(extrasTicks = settled, extras = extrasView(st, settled))
+    }
 
     private suspend fun extrasRun(s: TvSession, st: PhoneManageState, off: List<PackageName>, on: List<PackageName>): PhoneResult {
         val phone = st.phone ?: return PhoneResult.FAILED

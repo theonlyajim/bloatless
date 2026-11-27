@@ -3,6 +3,7 @@ package tv.cleanyour.core.planner
 import tv.cleanyour.core.model.EnabledState
 import tv.cleanyour.core.model.PackageName
 import tv.cleanyour.core.model.PackageState
+import tv.cleanyour.core.model.Snapshot
 import tv.cleanyour.core.ops.Denylist
 import tv.cleanyour.core.probe.PhoneRoles
 import tv.cleanyour.core.spec.ExtraEntry
@@ -21,11 +22,13 @@ data class ExtrasView(val main: List<ExtraSection>, val more: List<ExtraSection>
 }
 
 object BrandExtras {
+    // `snapshot`: the phone's read, so the engine's switch-off rule (persistent, keyboard, home screens) is asked too.
     fun view(catalog: PhoneExtrasCatalog, packages: Map<PackageName, PackageState>, roles: PhoneRoles, self: Boolean, ownPkg: PackageName,
-             ticks: Set<PackageName>): ExtrasView {
+             ticks: Set<PackageName>, snapshot: Snapshot? = null): ExtrasView {
         if (!roles.known) return ExtrasView(emptyList(), emptyList(), emptyList())
         val ok = catalog.entries.values.filter { refusal(it.pkg, catalog, packages, roles, self, ownPkg) == null }
-        val (on, off) = ok.partition { isOn(packages.getValue(it.pkg)) }
+        val (on0, off) = ok.partition { isOn(packages.getValue(it.pkg)) }
+        val on = on0.filter { offRefusal(it.pkg, catalog, packages, roles, self, ownPkg, snapshot) == null }
         val rows = on.map { ExtraRow(it, blockedBy(it, packages, ticks)) }
         val main = rows.filter { it.entry.tier == ExtraTier.RECOMMENDED && it.neededBy == null }
         val more = rows - main.toSet()
@@ -48,6 +51,22 @@ object BrandExtras {
         if (pkg !in catalog.entries) return "not in the brand extras list"
         if (pkg !in packages) return "not on this phone"
         return null
+    }
+
+    // Switching off: refusal, then the rule the engine applies to every switch-off (SwitchOffRule), so
+    // nothing is listed or planned that the engine would refuse (final review 1).
+    fun offRefusal(pkg: PackageName, catalog: PhoneExtrasCatalog, packages: Map<PackageName, PackageState>, roles: PhoneRoles, self: Boolean,
+                   ownPkg: PackageName, snapshot: Snapshot?): String? =
+        refusal(pkg, catalog, packages, roles, self, ownPkg) ?: SwitchOffRule.reason(pkg, packages[pkg], null, snapshot, emptyList())?.let { "protected: $it" }
+
+    // The ticks with every blocked one taken out, again until none is (one untick can block another).
+    fun settle(catalog: PhoneExtrasCatalog, packages: Map<PackageName, PackageState>, ticks: Set<PackageName>): Set<PackageName> {
+        var t = ticks
+        while (true) {
+            val next = t.filter { p -> catalog.entries[p]?.let { blockedBy(it, packages, t) } == null }.toSet()
+            if (next == t) return t
+            t = next
+        }
     }
 
     fun isOn(s: PackageState): Boolean = s.enabled == EnabledState.ENABLED || s.enabled == EnabledState.DEFAULT
