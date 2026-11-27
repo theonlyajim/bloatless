@@ -30,14 +30,18 @@ which app caused an ad and remove it in one tap; everything Bloatless changed ca
 6. **Apps from outside Play Store: blocked**: REQUEST_INSTALL_PACKAGES denied for the apps that
    commonly sideload (browsers, messengers, file managers present on the phone), reversible.
 7. Restore point and Undo everything cover every change above except Remove.
-8. The UI of the approved mockup (`docs/superpowers/specs/assets/2026-11-27-phone-tab-screens.html`, four
+8. **This phone (self-mode)**, moved into phase 1 at Ajim's request: the app pairs with the
+   phone it runs on over Wireless debugging on the same phone (the pairing and connect services
+   found by mDNS on the phone's own address or localhost); the 6-digit code is typed into a
+   notification reply field, so the person stays in Settings. Needs Wi-Fi on (Android's rule)
+   and Android 11+. Everything in 2 to 7 works on it the same way, with two extra refusals: never
+   Bloatless itself, and never switch off Wireless debugging or Developer options from inside.
+9. The UI of the approved mockup (`docs/superpowers/specs/assets/2026-11-27-phone-tab-screens.html`, four
    screens: Home "What do you want to clean?", Connect with the 6-digit code, Manage phone,
    Who showed that ad?). English UI text, "Bloatless by Ajim".
 
 ## Later phases (not built now, but phase 1 must not block them)
 
-- **Phase 2, This phone (self-mode)**: the app pairs with its own phone over localhost; the code
-  is typed into a notification reply field so the person need not switch screens.
 - **Phase 3, brand extras**: tested package lists per brand and OS version (Xiaomi/HyperOS first,
   then Samsung One UI, Oppo/Realme ColorOS, Vivo, Honor), in the existing profile format.
 
@@ -56,7 +60,10 @@ which app caused an ad and remove it in one tap; everything Bloatless changed ca
   applies, and Bloatless never touches its own package or the person's chosen keyboard,
   default SMS, dialer or launcher.
 - Removing an app without the person seeing that it cannot be put back.
-- A TV feature getting worse: TV Setup and Manage behave exactly as in 1.0.9.
+- A TV feature getting worse: TV Setup and Manage behave exactly as in 1.0.9 (Ajim: "don't touch
+  the TV, its setup is good now"). The TV flows' code is not edited beyond listing phones on Home
+  and the Home chooser's "A TV" row leading to today's TV Setup; every existing TV test and
+  screenshot must pass unchanged, except Home's own screenshots.
 
 ## Constraints
 
@@ -124,8 +131,8 @@ Ajim picked A, phased as above.
 - "Suspicious" is a read-side score only; nothing is changed without a tap.
 
 **UI** (per the approved mockup)
-- Home: "What do you want to clean?" with A TV / This phone (shown as "coming soon" in phase 1) /
-  Another phone or tablet, and "Your devices" listing TVs and phones together with a Check tag
+- Home: "What do you want to clean?" with A TV / This phone /
+  Another phone or tablet (all three live in phase 1), and "Your devices" listing TVs and phones together with a Check tag
   when suspicious apps exist.
 - Connect: the four steps and the 6-digit field; a Xiaomi note for "USB debugging (Security
   settings)" when the target's brand is Xiaomi/Redmi/POCO and a write is refused.
