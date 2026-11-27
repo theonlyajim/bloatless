@@ -111,6 +111,7 @@ class DefaultPlanner(
             PlanRequest.Reboot -> { d.reboot(); PlanKind.REBOOT }
             is PlanRequest.UpdateLauncher -> { d.updateLauncher(request.launcher); PlanKind.UPDATE_LAUNCHER }
             PlanRequest.HomeHelperOff -> { d.helperOff(); PlanKind.HOME_HELPER_OFF }
+            is PlanRequest.BlockAds -> { d.blockAds(request.on, request.changes); PlanKind.BLOCK_ADS }
         }
         if (d.reasons.isNotEmpty()) return PlanResult.Refused(d.reasons.toList())
         val steps = d.steps.toList()
@@ -671,6 +672,31 @@ class DefaultPlanner(
         // entry as it was (PLAN 4.4), and accessibility back off only when this app switched it on and
         // the list is now empty. The look keeps stock_home_redirect until the next look is sent
         // (HomeHelperKeys.carry drops it then); without the helper nothing reads it, so no restart.
+        // Bloatless 1.0.9 (Block ads). On: the host first, then the mode (a TV never runs "hostname" with
+        // an old host), then the check that it still resolves names; any failure stops the run and the
+        // flow (BlockAds) puts both back. Off: mode then host, each to the earliest change record's
+        // prior, only where the TV differs from it and only for settings this app changed.
+        fun blockAds(on: Boolean, changes: List<ChangeRecord>) {
+            val mode = SettingKey.PRIVATE_DNS_MODE; val host = SettingKey.PRIVATE_DNS_SPECIFIER
+            if (on) {
+                if (snapshot.facts.sdk < BlockAdsSpec.MIN_SDK) { refuse("Block ads needs Android 9 or later"); return }
+                if (BlockAdsSpec.isOn(snapshot.settings)) return
+                step(Op.SettingsPut(host, BlockAdsSpec.HOST), Prior(settingValue = snapshot.settings[host]), GROUP_BLOCK_ADS, "Pointing the TV at AdGuard DNS", FailurePolicy.STOP_AND_ROLLBACK)
+                step(Op.SettingsPut(mode, "hostname"), Prior(settingValue = snapshot.settings[mode]), GROUP_BLOCK_ADS, "Switching on Private DNS", FailurePolicy.STOP_AND_ROLLBACK)
+                step(Op.CheckDns(BlockAdsSpec.PROBE_HOST), null, GROUP_BLOCK_ADS, "Checking the TV still reaches the internet", FailurePolicy.STOP_AND_ROLLBACK)
+                return
+            }
+            val first = UndoOrder.earliest(changes)
+            for (key in listOf(mode, host)) {
+                val record = first.firstOrNull { (it.op as? Op.SettingsPut)?.key == key } ?: continue
+                val original = record.prior?.settingValue
+                if (key !in snapshot.settings) continue   // unreadable on this TV: left as it is
+                val current = snapshot.settings[key]
+                if (current == original) continue
+                step(Op.SettingsPut(key, original), Prior(settingValue = current), GROUP_BLOCK_ADS, "Putting back the TV's own DNS setting", FailurePolicy.CONTINUE)
+            }
+        }
+
         fun helperOff() {
             val list = HomeHelper.list(snapshot)
             if (!HelperLines.listed(list)) return   // already off
@@ -1076,6 +1102,7 @@ class DefaultPlanner(
         const val GROUP_THEME = "theme"
         const val GROUP_MODULE = "module"
         const val GROUP_UNDO = "undo"
+        const val GROUP_BLOCK_ADS = "block_ads"   // Bloatless 1.0.9
         const val GROUP_SESSION_END = "session_end"
         const val GROUP_RESTORE = "restore"
         const val GROUP_REBOOT = "reboot"

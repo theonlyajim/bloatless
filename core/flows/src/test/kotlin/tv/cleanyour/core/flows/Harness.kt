@@ -190,6 +190,7 @@ class Harness(val clock: FakeClock = FakeClock(Samples.NOW_MS), val facts: tv.cl
     private fun kindOf(r: tv.cleanyour.core.planner.PlanRequest): PlanKind = when (r) {
         is tv.cleanyour.core.planner.PlanRequest.Setup -> PlanKind.SETUP
         is tv.cleanyour.core.planner.PlanRequest.PutBack -> PlanKind.PUT_BACK
+        is tv.cleanyour.core.planner.PlanRequest.BlockAds -> PlanKind.BLOCK_ADS
         is tv.cleanyour.core.planner.PlanRequest.SwitchOff -> PlanKind.SWITCH_OFF
         is tv.cleanyour.core.planner.PlanRequest.Leftovers -> PlanKind.LEFTOVERS
         is tv.cleanyour.core.planner.PlanRequest.ApplyTheme -> PlanKind.THEME
