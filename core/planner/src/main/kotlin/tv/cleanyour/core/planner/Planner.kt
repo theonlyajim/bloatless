@@ -25,7 +25,8 @@ enum class PlanKind { SETUP, PUT_BACK, SWITCH_OFF, LEFTOVERS, THEME, ADD_MODULE,
     UNDO_EVERYTHING, BEFORE_FACTORY_RESET, DEBUG_OFF, WRITE_RESTORE_POINT, REBOOT,   // R0: 11 (was kind: String); REBOOT: RFC-W8-5
     UPDATE_LAUNCHER,                                                                  // RFC-LAUNCHER-1 (D4)
     HOME_HELPER_OFF,
-    BLOCK_ADS }                                                                 // RFC-HELPER-1: Manage's "Switch off" of the Home button helper
+    BLOCK_ADS,
+    PHONE_ACTION }   // Bloatless 1.1.0                                                                 // RFC-HELPER-1: Manage's "Switch off" of the Home button helper
 sealed interface PlanRequest {
     data class Setup(val resolution: ProfileResolution, val choices: Choices, val launcher: LauncherArtifact, val level: Level,
         val config: BlobRef? = null, val wallpaper: BlobRef? = null,   // RFC-DOCK-1: config = encode(DockLayers.applyTo(theme doc, dock)) in the BlobStore
@@ -33,6 +34,10 @@ sealed interface PlanRequest {
     data class PutBack(val pkg: PackageName) : PlanRequest
     // Bloatless 1.0.9 (Block ads): on points the TV's Private DNS at BlockAdsSpec.HOST; off puts back what `changes` say the TV had.
     data class BlockAds(val on: Boolean, val changes: List<ChangeRecord>) : PlanRequest
+    // Bloatless 1.1.0 (phones, RFC-PHONE-1): one action on a phone's apps; `apps` and `roles` are the phone's reads,
+    // `self` is a phone cleaning itself, `ownPkg` is Bloatless's own package. PhoneRules keeps it to user apps.
+    data class PhoneAction(val verb: PhoneVerb, val pkgs: List<PackageName>, val apps: List<tv.cleanyour.core.probe.PhoneApp>,
+        val roles: tv.cleanyour.core.probe.PhoneRoles, val self: Boolean, val ownPkg: PackageName) : PlanRequest
     data class SwitchOff(val pkgs: Set<PackageName>) : PlanRequest
     data class Leftovers(val expectedDisabled: Set<PackageName>) : PlanRequest
     data class ApplyTheme(val doc: LauncherConfigDoc, val config: BlobRef, val wallpaper: BlobRef?) : PlanRequest   // R0: 14 renamed from Theme; config = encode(doc) in the BlobStore

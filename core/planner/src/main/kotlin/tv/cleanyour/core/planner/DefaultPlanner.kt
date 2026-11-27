@@ -1,5 +1,6 @@
 package tv.cleanyour.core.planner
 
+import tv.cleanyour.core.model.AppOpMode
 import tv.cleanyour.core.model.AppOpName
 import tv.cleanyour.core.model.BlobRef
 import tv.cleanyour.core.model.ChangeRecord
@@ -112,6 +113,7 @@ class DefaultPlanner(
             is PlanRequest.UpdateLauncher -> { d.updateLauncher(request.launcher); PlanKind.UPDATE_LAUNCHER }
             PlanRequest.HomeHelperOff -> { d.helperOff(); PlanKind.HOME_HELPER_OFF }
             is PlanRequest.BlockAds -> { d.blockAds(request.on, request.changes); PlanKind.BLOCK_ADS }
+            is PlanRequest.PhoneAction -> { d.phoneAction(request); PlanKind.PHONE_ACTION }
         }
         if (d.reasons.isNotEmpty()) return PlanResult.Refused(d.reasons.toList())
         val steps = d.steps.toList()
@@ -706,6 +708,31 @@ class DefaultPlanner(
             }
         }
 
+        // Bloatless 1.1.0 (phones): one verb on the named apps; nothing for an app already in that state.
+        fun phoneAction(r: PlanRequest.PhoneAction) {
+            for (pkg in r.pkgs) {
+                val app = r.apps.firstOrNull { it.pkg == pkg }
+                PhoneRules.refusal(pkg, app, r.verb, r.roles, r.self, r.ownPkg)?.let { refuse("${pkg.value}: $it"); return }
+            }
+            fun op(pkg: PackageName, o: AppOpName, mode: AppOpMode, prior: String, text: String) =
+                step(Op.SetAppOp(pkg, o, mode), Prior(settingValue = prior), GROUP_PHONE, text, FailurePolicy.CONTINUE)
+            for (pkg in r.pkgs) {
+                val app = r.apps.firstOrNull { it.pkg == pkg }
+                val n = name(pkg)
+                when (r.verb) {
+                    PhoneVerb.SWITCH_OFF -> if (app?.enabled != false) step(Op.Disable(pkg), Prior(packageState = state(pkg)?.enabled ?: EnabledState.ENABLED), GROUP_PHONE, "Switching off $n", FailurePolicy.CONTINUE)
+                    PhoneVerb.SWITCH_ON -> if (app?.enabled == false) step(Op.Enable(pkg), Prior(packageState = state(pkg)?.enabled ?: EnabledState.DISABLED_USER), GROUP_PHONE, "Switching $n back on", FailurePolicy.CONTINUE)
+                    PhoneVerb.REMOVE -> step(Op.RemoveUserApp(pkg), Prior(present = true), GROUP_PHONE, "Removing $n", FailurePolicy.CONTINUE)
+                    PhoneVerb.STOP_DRAWING -> if (app?.drawsOver == true) op(pkg, AppOpName.SYSTEM_ALERT_WINDOW, AppOpMode.IGNORE, "allow", "Stopping $n from drawing over other apps")
+                    PhoneVerb.ALLOW_DRAWING -> if (app?.drawsOver == false) op(pkg, AppOpName.SYSTEM_ALERT_WINDOW, AppOpMode.ALLOW, "ignore", "Letting $n draw over other apps again")
+                    PhoneVerb.MUTE -> if (app?.notificationsMuted != true) op(pkg, AppOpName.POST_NOTIFICATION, AppOpMode.IGNORE, "default", "Muting $n")
+                    PhoneVerb.UNMUTE -> if (app?.notificationsMuted == true) op(pkg, AppOpName.POST_NOTIFICATION, AppOpMode.DEFAULT, "ignore", "Letting $n notify again")
+                    PhoneVerb.BLOCK_SIDELOAD -> op(pkg, AppOpName.REQUEST_INSTALL_PACKAGES, AppOpMode.DENY, "allow", "Stopping $n from installing apps")
+                    PhoneVerb.ALLOW_SIDELOAD -> op(pkg, AppOpName.REQUEST_INSTALL_PACKAGES, AppOpMode.ALLOW, "deny", "Letting $n install apps again")
+                }
+            }
+        }
+
         fun helperOff() {
             val list = HomeHelper.list(snapshot)
             if (!HelperLines.listed(list)) return   // already off
@@ -1120,6 +1147,7 @@ class DefaultPlanner(
         const val GROUP_MODULE = "module"
         const val GROUP_UNDO = "undo"
         const val GROUP_BLOCK_ADS = "block_ads"   // Bloatless 1.0.9
+        const val GROUP_PHONE = "phone"   // Bloatless 1.1.0
         const val GROUP_SESSION_END = "session_end"
         const val GROUP_RESTORE = "restore"
         const val GROUP_REBOOT = "reboot"
