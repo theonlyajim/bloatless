@@ -80,3 +80,11 @@ work. The full licence texts are linked or included below.
    Gradle, the Android Gradle Plugin and build tools, Robolectric, Roborazzi, JUnit, Turbine,
    Kotest, apksig and apksigcopier, each under its own licence (Apache License 2.0, MIT, EPL 1.0
    for JUnit 4, GPL 3.0 or later for apksigcopier, which only compares release APKs).
+
+7. BoringSSL SPAKE2 (Bloatless 1.1.0, phones and tablets)
+   adb/pairing (Spake2.kt, Ed25519Point.kt) follows the logic of BoringSSL's
+   crypto/curve25519/spake25519.cc (https://github.com/google/boringssl), which adbd uses for
+   Wireless debugging pairing: the M and N point seeds, the password scalar, and the key
+   derivation. The test data adb/pairing/src/test/resources/spake2/precomp-*.txt is that file's
+   precomputation tables. Copyright Google Inc.; Apache License 2.0
+   (https://www.apache.org/licenses/LICENSE-2.0). The Kotlin code is this project's own.
