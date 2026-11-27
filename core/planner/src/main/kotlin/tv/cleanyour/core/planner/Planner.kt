@@ -38,6 +38,10 @@ sealed interface PlanRequest {
     // `self` is a phone cleaning itself, `ownPkg` is Bloatless's own package. PhoneRules keeps it to user apps.
     data class PhoneAction(val verb: PhoneVerb, val pkgs: List<PackageName>, val apps: List<tv.cleanyour.core.probe.PhoneApp>,
         val roles: tv.cleanyour.core.probe.PhoneRoles, val self: Boolean, val ownPkg: PackageName) : PlanRequest
+    // Bloatless 1.2.0 (brand extras): `off` the ticked UAD-ng packages, `on` one switched back on; every
+    // package passes BrandExtras.refusal and neededBy, against the plan's own snapshot.
+    data class BrandExtras(val off: List<PackageName>, val on: List<PackageName>, val catalog: tv.cleanyour.core.spec.PhoneExtrasCatalog,
+        val roles: tv.cleanyour.core.probe.PhoneRoles, val self: Boolean, val ownPkg: PackageName) : PlanRequest
     data class SwitchOff(val pkgs: Set<PackageName>) : PlanRequest
     data class Leftovers(val expectedDisabled: Set<PackageName>) : PlanRequest
     data class ApplyTheme(val doc: LauncherConfigDoc, val config: BlobRef, val wallpaper: BlobRef?) : PlanRequest   // R0: 14 renamed from Theme; config = encode(doc) in the BlobStore

@@ -114,6 +114,7 @@ class DefaultPlanner(
             PlanRequest.HomeHelperOff -> { d.helperOff(); PlanKind.HOME_HELPER_OFF }
             is PlanRequest.BlockAds -> { d.blockAds(request.on, request.changes); PlanKind.BLOCK_ADS }
             is PlanRequest.PhoneAction -> { d.phoneAction(request); PlanKind.PHONE_ACTION }
+            is PlanRequest.BrandExtras -> { d.brandExtras(request); PlanKind.PHONE_ACTION }
         }
         if (d.reasons.isNotEmpty()) return PlanResult.Refused(d.reasons.toList())
         val steps = d.steps.toList()
@@ -709,6 +710,27 @@ class DefaultPlanner(
         }
 
         // Bloatless 1.1.0 (phones): one verb on the named apps; nothing for an app already in that state.
+        // Bloatless 1.2.0: brand extras, system packages from the bundled UAD-ng list; switch off or on only.
+        fun brandExtras(r: PlanRequest.BrandExtras) {
+            val pkgs = snapshot.packages
+            val plan = r.off.toSet()
+            for (pkg in r.off + r.on) {
+                BrandExtras.refusal(pkg, r.catalog, pkgs, r.roles, r.self, r.ownPkg)?.let { refuse("${pkg.value}: $it"); return }
+            }
+            for (pkg in r.off) {
+                val entry = r.catalog.entries.getValue(pkg)
+                BrandExtras.blockedBy(entry, pkgs, plan)?.let { n -> refuse("${pkg.value}: needed by ${r.catalog.entries[n]?.name ?: n.value}"); return }
+            }
+            for (pkg in r.off) {
+                val st = pkgs.getValue(pkg)
+                if (BrandExtras.isOn(st)) step(Op.Disable(pkg), Prior(packageState = st.enabled), GROUP_PHONE, "Switching off ${r.catalog.entries.getValue(pkg).name}", FailurePolicy.CONTINUE)
+            }
+            for (pkg in r.on) {
+                val st = pkgs.getValue(pkg)
+                if (!BrandExtras.isOn(st)) step(Op.Enable(pkg), Prior(packageState = st.enabled), GROUP_PHONE, "Switching ${r.catalog.entries.getValue(pkg).name} back on", FailurePolicy.CONTINUE)
+            }
+        }
+
         fun phoneAction(r: PlanRequest.PhoneAction) {
             // The sideload switch names every app that may install: a protected one among them is left out, not a refusal.
             val pkgs = if (r.verb in PhoneRules.ANY_APP) r.pkgs.filter { PhoneRules.refusal(it, r.apps.firstOrNull { a -> a.pkg == it }, r.verb, r.roles, r.self, r.ownPkg) == null }
