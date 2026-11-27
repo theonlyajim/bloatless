@@ -2,6 +2,25 @@
 
 All notable changes to the app. Versions follow [semantic versioning](https://semver.org/).
 
+## Bloatless 1.2.0 (2026-11-27)
+
+### Brand extras on phones
+- A phone's page offers "Clean brand extras": the brand, partner, Google, carrier and ad or tracking apps
+  that came with the phone, from the Universal Android Debloater (UAD-ng) lists, for every brand those lists
+  cover (Samsung, Xiaomi, Oppo, Realme, OnePlus, Vivo, Huawei, Honor and more). The safe ones are ticked;
+  "More · check first" is not; risky entries are never shown. Apps are switched off, never removed, and
+  "Turn back on" or Undo everything brings them back. The keyboard, SMS, phone, home screen, Play services,
+  Settings and Bloatless's own connection are never listed.
+- Bloatless is now GPL-3.0-or-later (the UAD-ng lists are GPL); the Clean Your TV notices are kept.
+
+## Bloatless 1.1.2 (2026-11-27)
+- Mute works on Android 13 and newer (it takes the notification permission away; Unmute gives it back);
+  the button shows when an app is muted; results show on the page you tapped; reading the phone's apps is faster.
+
+## Bloatless 1.1.1 (2026-11-27)
+- This phone: asks for notification permission, keeps a code typed early, and after 20 seconds explains
+  that Wireless debugging (not USB debugging) must be on, with an Open Developer options button.
+
 ## 0.4.8 (2026-11-03)
 
 ### The new home screen reaches four more TVs in the release

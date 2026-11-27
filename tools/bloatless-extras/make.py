@@ -43,6 +43,23 @@ def shorten(text, limit=160):
     return text[: limit - 1].rstrip() + "…"
 
 
+GENERIC = {"api", "app", "apps", "service", "services", "overlay", "provider", "providers", "ui", "core", "android", "google",
+           "com", "org", "net", "global", "res", "resources", "client", "plugin", "stub", "base", "system"}
+
+
+def name_from_id(pkg):
+    """A readable name from the package id: 'com.google.android.adservices.api' -> 'Adservices',
+    'com.android.systemui.auto_generated_rro_product__' -> 'Systemui overlay'."""
+    segs = pkg.split(".")
+    last = segs[-1]
+    if "rro" in last.lower():
+        base = next((x for x in reversed(segs[:-1]) if x.lower() not in GENERIC), segs[0])
+        return f"{base.replace('_', ' ').strip().capitalize()} overlay"
+    meaningful = [x for x in segs if x.lower() not in GENERIC] or [last]
+    words = meaningful[-1].replace("_", " ").strip()
+    return (words[:1].upper() + words[1:]) if words else last
+
+
 def read_tsv(path, fields):
     out = {}
     with open(path, encoding="utf-8") as f:
@@ -59,10 +76,12 @@ def read_tsv(path, fields):
 def row(pkg, entry, categories, names):
     lines = [l.strip() for l in entry.get("description", "").splitlines() if l.strip()]
     first = clean(URL_IN_PARENS.sub("", lines[0])) if lines else ""
-    titled = bool(first) and len(first) <= 40   # a short first line is the app's name
+    # A short first line is the app's name, unless it reads as a sentence ("Hidden menu that only shows:").
+    titled = bool(first) and len(first) <= 40 and not first.endswith(":") and len(first.split()) <= 5
     rest = lines[1:] if titled and len(lines) > 1 else lines
     head = re.split(r" \(| - | -- |\. |: | is | are ", first)[0].strip(" .,") if first else ""
-    name = names.get(pkg) or (first if titled else head if 3 <= len(head) <= 40 else pkg.rsplit(".", 1)[-1])
+    good_head = 3 <= len(head) <= 40 and not head.endswith(":") and len(head.split()) <= 5
+    name = names.get(pkg) or (first.strip(' ."') if titled else head.strip(' ."') if good_head else name_from_id(pkg))
     description = shorten(" ".join(rest)) or name
     whole = " ".join(lines)
     if categories.get(pkg) in ("ads", "tracking") or ADS_RE.search(whole):
