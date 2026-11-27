@@ -1399,7 +1399,9 @@ class SetupMachine(
         val homeKept = f?.home?.takeIf { !homeOn && it != HomeOutcome.CONFIRMED && plan?.sections?.isNotEmpty() == true }
         if (lookFailed) deps.log.line("setup: the look did not reach the TV; the choice is kept for the Look sheet")
         mutableExtras.update { it.copy(doneLines = skippedNames, doneKept = keptNames, doneNothing = off == 0 && !homeOn && !changed, doneNothingWhy = why,
-            keepsDebugging = keepsDebugging(tvId), doneHomeKept = homeKept, doneLookFailed = lookFailed) }
+            keepsDebugging = keepsDebugging(tvId), doneHomeKept = homeKept, doneLookFailed = lookFailed,
+            // Bloatless 1.0.9: Finish waits from the moment Done shows, through the restore point and the screenshot to Block ads.
+            blockAdsBusy = chosenBlockAds && deps.blockAds != null && session != null && f?.status != RunStatus.ABANDONED) }
         send(Ev.ShowDone(tvId, DoneSummary(off, homeOn, restorePointAt, skippedNames, recommended, restorePointEarlier)))
         session?.let { s -> mutableExtras.update { it.copy(restorePointPushed = deps.restorePoint.write(done, s, p)) } }
         session?.let { s ->
@@ -1413,7 +1415,6 @@ class SetupMachine(
             // Bloatless 1.0.9: "Block ads", after the clean-up and before the apps; on a failed check it puts the DNS back itself.
             val blockAds = deps.blockAds
             if (chosenBlockAds && blockAds != null && f?.status != RunStatus.ABANDONED) {
-                mutableExtras.update { it.copy(blockAdsBusy = true) }
                 val r = attempt { blockAds.set(done, s, on = true) }.getOrDefault(BlockAdsResult.FAILED)
                 mutableExtras.update { it.copy(doneBlockAds = r, blockAdsBusy = false) }
             }

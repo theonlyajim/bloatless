@@ -207,7 +207,9 @@ class AppGraph(context: Context, val appVersion: String = versionOf(context), va
         curtainPin = curtainPin,   // RFC-CURTAIN-1
         store = store.rules,       // STORES-PLAN 1
         apps = if (store.rules.addOns) tv.cleanyour.core.flows.SetupApps(registry, fetcher, inspector) else null,
-        blockAds = tv.cleanyour.core.flows.BlockAds(runner, engine, ledger, FlowLog { CytLog.i(it) }),   // Bloatless 1.0.9: Block ads
+        // Bloatless 1.0.9: Block ads, with the after-write duties of every write (SessionEnd, the restore point).
+        blockAds = tv.cleanyour.core.flows.BlockAds(runner, engine, ledger, FlowLog { CytLog.i(it) }, onStarted = sessionEnd::touched,
+            afterChange = { t, s -> restorePoint.write(tvs.tvs.value.firstOrNull { it.id == t.id } ?: t, s, t.profileId?.let { id -> runCatching { profiles.all() }.getOrNull()?.firstOrNull { it.id == id } }) }),
         homeDecisions = homeDecisions,   // 0.3.2 B1
         candidates = tv.cleanyour.core.flows.BundledCandidateLists(profiles, candidateChoices),   // test build
         about = about, connectDetail = { sessions.lastConnectFailure },   // 0.3.6: "Copy error"

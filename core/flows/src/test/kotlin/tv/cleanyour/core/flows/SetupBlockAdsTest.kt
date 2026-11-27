@@ -84,6 +84,20 @@ class SetupBlockAdsTest {
         assertNull(m.extras.value.finishing, "Finish switches debugging off, so it waits")
     }
 
+    // Review 4: Done shows before the restore point and the screenshot; Finish waits from that moment, not only once Block ads starts.
+    @Test fun finishWaitsFromTheMomentDoneShows() = runTest(timeout = 30.seconds) {
+        val h = harness(); val m = h.machine(backgroundScope)
+        h.engine.onStart = { p -> if (p.kind != PlanKind.WRITE_RESTORE_POINT) finish(p, tv.cleanyour.core.engine.RunStatus.COMPLETED) }   // the restore point still going
+        toFound(h, m)
+        m.dispatch(SetupIntent.BlockAds(true)); settle()
+        m.dispatch(SetupIntent.MakeItClean); settle(); settle(1_000)
+        assertIs<SetupState.Done>(m.state.value)
+        assertTrue(h.planner.requests.none { it is PlanRequest.BlockAds }, "Block ads has not started yet")
+        assertTrue(m.extras.value.blockAdsBusy)
+        m.dispatch(SetupIntent.Finish); settle()
+        assertNull(m.extras.value.finishing)
+    }
+
     @Test fun notOfferedBelowAndroid9() = runTest(timeout = 30.seconds) {
         val h = harness(sdk = 27); val m = h.machine(backgroundScope)
         toFound(h, m)

@@ -681,14 +681,23 @@ class DefaultPlanner(
             if (on) {
                 if (snapshot.facts.sdk < BlockAdsSpec.MIN_SDK) { refuse("Block ads needs Android 9 or later"); return }
                 if (BlockAdsSpec.isOn(snapshot.settings)) return
+                // Off and Undo write the TV's own values back through the renderer, so a value it would refuse
+                // (a host with capitals or a trailing dot) could never be put back: leave the TV as it is.
+                if (listOf(mode, host).any { k -> snapshot.settings[k]?.let { !k.valueShape.matches(it) } == true }) {
+                    refuse("Block ads can't start: the TV's own DNS setting could not be put back afterwards"); return
+                }
                 step(Op.SettingsPut(host, BlockAdsSpec.HOST), Prior(settingValue = snapshot.settings[host]), GROUP_BLOCK_ADS, "Pointing the TV at AdGuard DNS", FailurePolicy.STOP_AND_ROLLBACK)
                 step(Op.SettingsPut(mode, "hostname"), Prior(settingValue = snapshot.settings[mode]), GROUP_BLOCK_ADS, "Switching on Private DNS", FailurePolicy.STOP_AND_ROLLBACK)
                 step(Op.CheckDns(BlockAdsSpec.PROBE_HOST), null, GROUP_BLOCK_ADS, "Checking the TV still reaches the internet", FailurePolicy.STOP_AND_ROLLBACK)
                 return
             }
+            // The newest write of AdGuard's value holds what the TV had just before that on (on, off, the person
+            // sets another provider, on, off: that provider comes back); without one, the earliest record.
             val first = UndoOrder.earliest(changes)
             for (key in listOf(mode, host)) {
-                val record = first.firstOrNull { (it.op as? Op.SettingsPut)?.key == key } ?: continue
+                val ours = if (key == mode) "hostname" else BlockAdsSpec.HOST
+                val record = changes.filter { (it.op as? Op.SettingsPut)?.let { o -> o.key == key && o.value == ours } == true }.maxByOrNull { it.atMs }
+                    ?: first.firstOrNull { (it.op as? Op.SettingsPut)?.key == key } ?: continue
                 val original = record.prior?.settingValue
                 if (key !in snapshot.settings) continue   // unreadable on this TV: left as it is
                 val current = snapshot.settings[key]

@@ -303,7 +303,8 @@ class ManageMachine(
         val tv = d.tv(id) ?: return
         send(BlockAdsBusy(true))
         val result = when (val a = d.access.session(id)) {
-            is AccessResult.Ok -> attempt { BlockAds(d.runner, d.engine, d.ledger, d.log).set(tv, a.session, on) }.getOrDefault(BlockAdsResult.FAILED)
+            is AccessResult.Ok -> attempt { BlockAds(d.runner, d.engine, d.ledger, d.log, onStarted = d.sessionEnd::touched,
+                afterChange = { t, s -> d.restorePoint.write(d.tv(t.id) ?: t, s, d.profileOf(t)) }).set(tv, a.session, on) }.getOrDefault(BlockAdsResult.FAILED)
             else -> null
         }
         send(BlockAdsBusy(false))

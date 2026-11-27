@@ -70,6 +70,24 @@ class BlockAdsPlanTest {
         assertTrue(Op.SettingsPut(host, null) in ops, ops.toString())
     }
 
+    // Review 1: off and Undo must be able to write the TV's own host back, so on refuses a host the renderer would refuse.
+    @Test fun onRefusedWhenTheTvsOwnHostCouldNotBePutBack() {
+        assertTrue(refused(on, tv("hostname", "Dns.Google")).any { "put back" in it })
+        assertTrue(refused(on, tv("hostname", "dns.google.")).any { "put back" in it })
+    }
+
+    // Review 2: on, off, the person sets NextDNS, on, off: the last off puts NextDNS back.
+    @Test fun offAfterOnOffOnPutsBackWhatTheTvHadBeforeTheLastOn() {
+        val p = plan(off(
+            change(0, Op.SettingsPut(host, BlockAdsSpec.HOST), Prior(settingValue = null), atMs = 1),
+            change(1, Op.SettingsPut(mode, "hostname"), Prior(settingValue = "opportunistic"), atMs = 2),
+            change(2, Op.SettingsPut(mode, "opportunistic"), Prior(settingValue = "hostname"), atMs = 3),
+            change(3, Op.SettingsPut(host, null), Prior(settingValue = BlockAdsSpec.HOST), atMs = 4),
+            change(4, Op.SettingsPut(host, BlockAdsSpec.HOST), Prior(settingValue = "dns.nextdns.io"), atMs = 5),
+            change(5, Op.SettingsPut(mode, "hostname"), Prior(settingValue = "hostname"), atMs = 6)), tv("hostname", BlockAdsSpec.HOST))
+        assertEquals(listOf(Op.SettingsPut(host, "dns.nextdns.io")), p.steps.map { it.op })
+    }
+
     @Test fun isOnReadsBothSettings() {
         assertTrue(BlockAdsSpec.isOn(mapOf(mode to "hostname", host to BlockAdsSpec.HOST)))
         assertEquals(false, BlockAdsSpec.isOn(mapOf(mode to "opportunistic", host to BlockAdsSpec.HOST)))

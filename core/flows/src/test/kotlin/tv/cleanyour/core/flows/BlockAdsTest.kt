@@ -52,6 +52,20 @@ class BlockAdsTest {
         assertEquals(Samples.NOW_MS + 2_000, h.snapshots.latest(tv.id)?.takenAtMs, "the read after the run is the newest")
     }
 
+    // Review 3: like every other write, a change marks the TV as written to (debugging goes off at the end) and
+    // writes the restore point again; an unchanged TV does neither.
+    @Test fun aChangeMarksTheTvAndWritesTheRestorePoint() = runTest {
+        val h = harness(); val tv = h.knownTv()
+        val started = mutableListOf<tv.cleanyour.core.model.TvId>(); val restored = mutableListOf<String>()
+        val b = BlockAds(h.runner, h.engine, h.ledger, FlowLog { h.logLines += it }, onStarted = { started += it }, afterChange = { t, _ -> restored += t.nickname })
+        assertEquals(BlockAdsResult.ON, b.set(tv, h.session, on = true))
+        assertEquals(listOf(tv.id), started)
+        assertEquals(listOf(tv.nickname), restored)
+        val quiet = harness(onSteps = emptyList()); val tv2 = quiet.knownTv(); restored.clear()
+        BlockAds(quiet.runner, quiet.engine, quiet.ledger, FlowLog {}, afterChange = { t, _ -> restored += t.nickname }).set(tv2, quiet.session, on = true)
+        assertEquals(emptyList(), restored)
+    }
+
     @Test fun aFailedCheckPutsBackOnlyTheDnsSettings() = runTest {
         val h = harness(); val tv = h.knownTv()
         h.engine.onStart = { p ->
