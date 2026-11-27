@@ -112,7 +112,8 @@ class AppGraph(context: Context, val appVersion: String = versionOf(context), va
 
     // W2: the phone's ADB key and the sessions (RFC-W2-3; plain TCP, no TLS in 0.1).
     val signer = DeferredAdbSigner(workScope) { KeystoreAdbSigner.create(app) }
-    val keyInfo = SignerKeyInfo(signer)
+    val phoneKey = tv.cleanyour.android.platform.KeystoreTlsIdentity()   // Bloatless 1.1.0: Wireless debugging's own key
+    val keyInfo = SignerKeyInfo(signer, phoneKey)
     val sessions = AdbSessionManager(PlainSocketFactory(), signer, tls = null, clock = clock, scope = workScope, log = { CytLog.i(it) })
 
     // W4: the probe and the bundled tables.

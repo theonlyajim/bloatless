@@ -58,8 +58,9 @@ class DeferredAdbSigner(
 
 // M8 About and "Reset my key" over the deferred signer. While the key is still being made the
 // fingerprint reads empty rather than blocking the main thread.
-class SignerKeyInfo(private val signer: DeferredAdbSigner) : KeyInfo {
+// Bloatless 1.1.0: "Reset my key" also deletes the phone-mode key (KeystoreTlsIdentity), so both start over.
+class SignerKeyInfo(private val signer: DeferredAdbSigner, private val phoneKey: tv.cleanyour.adb.wire.TlsIdentity? = null) : KeyInfo {
     override val fingerprint: String get() = signer.readyOrNull()?.fingerprint.orEmpty()
     override val backing: String get() = signer.readyOrNull()?.backing?.name.orEmpty()
-    override suspend fun reset() = signer.reset()
+    override suspend fun reset() { signer.reset(); phoneKey?.reset() }
 }
