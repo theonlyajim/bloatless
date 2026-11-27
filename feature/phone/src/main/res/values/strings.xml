@@ -75,6 +75,8 @@
     <string name="extras_title">Brand extras</string>
     <string name="extras_sub">{ticked} of {total} apps ticked · all can be put back</string>
     <string name="extras_row_sub">{off, plural, =0 {Nothing ticked} one {# app switched off} other {# apps switched off}}</string>
+    <string name="extras_you_use">You use this</string>
+    <string name="extras_sub_hint">Ads and partner apps you don\'t use are ticked. Tick other apps yourself if you don\'t need them.</string>
     <string name="extras_none">Nothing to switch off on this phone.</string>
     <string name="extras_group_ads">Ads and tracking</string>
     <string name="extras_group_brand">{brand} apps</string>

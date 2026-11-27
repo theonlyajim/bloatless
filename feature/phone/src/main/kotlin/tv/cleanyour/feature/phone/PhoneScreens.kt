@@ -187,6 +187,8 @@ private fun ExtrasPage(state: PhoneManageState, onIntent: (PhoneManageIntent) ->
     if (total > 0) Text(msg(R.string.extras_sub, "ticked" to state.extrasTicks.size, "total" to total), style = CytTheme.type.bodySmall,
         color = CytTheme.colors.textTertiary, modifier = Modifier.padding(top = 2.dp, bottom = 4.dp))
     else Lead(stringResource(R.string.extras_none), Modifier.padding(top = 12.dp))
+    if (total > 0) Text(stringResource(R.string.extras_sub_hint), style = CytTheme.type.bodySmall, color = CytTheme.colors.textSecondary,
+        modifier = Modifier.padding(bottom = 4.dp))
     ExtraSections(v.main, more = false, state, onIntent)
     if (v.more.isNotEmpty()) {
         Overline(stringResource(R.string.extras_more), Modifier.padding(start = 4.dp, top = 16.dp, bottom = 0.dp))
@@ -222,7 +224,8 @@ private fun ExtraSections(sections: List<ExtraSection>, more: Boolean, state: Ph
             if (open) s.rows.forEach { r ->
                 ListDivider()
                 val blocked = r.neededBy
-                val sub = listOfNotNull(r.entry.description, blocked?.let { msg(R.string.extras_needed_by, "app" to it.value) }, r.entry.pkg.value).joinToString("\n")
+                val sub = listOfNotNull(if (r.used) stringResource(R.string.extras_you_use) else null, r.entry.description,
+                    blocked?.let { msg(R.string.extras_needed_by, "app" to it.value) }, r.entry.pkg.value).joinToString("\n")
                 ListRow(r.entry.name, subtitle = sub, leading = { Tick(r.entry.pkg in state.extrasTicks, enabled = blocked == null && !state.busy) {
                     onIntent(PhoneManageIntent.ToggleExtra(r.entry.pkg)) } },
                     onClick = if (blocked == null && !state.busy) ({ onIntent(PhoneManageIntent.ToggleExtra(r.entry.pkg)) }) else null, chevron = false)

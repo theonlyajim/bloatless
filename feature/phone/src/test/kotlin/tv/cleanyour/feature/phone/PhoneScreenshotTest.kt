@@ -50,11 +50,11 @@ private val withExtras = manage.copy(
     phone = mak.copy(facts = mak.facts.copy(manufacturer = "Xiaomi")),
     extras = tv.cleanyour.core.planner.ExtrasView(
         main = listOf(tv.cleanyour.core.planner.ExtraSection(tv.cleanyour.core.spec.ExtraGroup.ADS, listOf(analytics, msa).map { tv.cleanyour.core.planner.ExtraRow(it) }),
-            tv.cleanyour.core.planner.ExtraSection(tv.cleanyour.core.spec.ExtraGroup.BRAND, listOf(getapps, video).map { tv.cleanyour.core.planner.ExtraRow(it) }),
+            tv.cleanyour.core.planner.ExtraSection(tv.cleanyour.core.spec.ExtraGroup.BRAND, listOf(tv.cleanyour.core.planner.ExtraRow(getapps), tv.cleanyour.core.planner.ExtraRow(video, used = true))),
             tv.cleanyour.core.planner.ExtraSection(tv.cleanyour.core.spec.ExtraGroup.PARTNER, listOf(tv.cleanyour.core.planner.ExtraRow(fbs)))),
         more = listOf(tv.cleanyour.core.planner.ExtraSection(tv.cleanyour.core.spec.ExtraGroup.BRAND, listOf(tv.cleanyour.core.planner.ExtraRow(files)))),
         switchedOff = listOf(notes)),
-    extrasTicks = setOf(msa.pkg, analytics.pkg, getapps.pkg, fbs.pkg))
+    extrasTicks = setOf(msa.pkg, analytics.pkg, fbs.pkg))
 private val pairing = ServiceRef("adb-R5CX20-abc", "192.168.1.23", 37001)
 
 object PhoneShots {
