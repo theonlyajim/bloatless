@@ -68,6 +68,24 @@
     <string name="who_remove">Remove this app</string>
     <string name="who_stop">Stop drawing over apps</string>
     <string name="who_mute">Mute it</string>
+    <!-- Bloatless 1.2.0: brand extras -->
+    <string name="extras_card_title">Clean brand extras</string>
+    <string name="extras_card_body">{count, plural, one {# app} other {# apps}} from {brand} and others you can switch off safely. Ads, tracking and apps you didn\'t ask for.</string>
+    <string name="extras_card_button">Review and clean</string>
+    <string name="extras_title">Brand extras</string>
+    <string name="extras_sub">{ticked} of {total} apps ticked · all can be put back</string>
+    <string name="extras_none">Nothing to switch off on this phone.</string>
+    <string name="extras_group_ads">Ads and tracking</string>
+    <string name="extras_group_brand">{brand} apps</string>
+    <string name="extras_group_partner">Partner apps</string>
+    <string name="extras_group_google">Google extras</string>
+    <string name="extras_group_carrier">Carrier apps</string>
+    <string name="extras_group_aosp">Android extras</string>
+    <string name="extras_more">More · check first</string>
+    <string name="extras_needed_by">Needed by {app}</string>
+    <string name="extras_button">{count, plural, one {Switch off # app} other {Switch off # apps}}</string>
+    <string name="extras_off_title">Switched off</string>
+    <string name="extras_turn_on">Turn back on</string>
     <string name="who_unmute">Muted · Unmute</string>
     <string name="who_switch_off">Switch it off</string>
     <string name="who_recent">Also in front recently</string>

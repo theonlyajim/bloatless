@@ -1,5 +1,13 @@
 package tv.cleanyour.feature.phone
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.draw.clip
+import tv.cleanyour.core.planner.ExtraSection
+import tv.cleanyour.core.spec.ExtraGroup
+import tv.cleanyour.ui.design.component.LinkRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -153,19 +161,114 @@ private fun Steps(self: Boolean) {
     }
 }
 
-enum class PhonePage { MAIN, WHO, SUSPICIOUS }
+private fun brandOf(state: PhoneManageState): String =
+    state.phone?.facts?.manufacturer?.takeIf { it.isNotBlank() }?.replaceFirstChar { it.uppercase() } ?: "the brand"
+
+@Composable
+private fun plural(id: Int, n: Int): String = msg(id, "count" to n)
+
+@Composable
+private fun groupName(g: ExtraGroup, state: PhoneManageState): String = when (g) {
+    ExtraGroup.ADS -> stringResource(R.string.extras_group_ads)
+    ExtraGroup.BRAND -> msg(R.string.extras_group_brand, "brand" to brandOf(state))
+    ExtraGroup.PARTNER -> stringResource(R.string.extras_group_partner)
+    ExtraGroup.GOOGLE -> stringResource(R.string.extras_group_google)
+    ExtraGroup.CARRIER -> stringResource(R.string.extras_group_carrier)
+    ExtraGroup.AOSP -> stringResource(R.string.extras_group_aosp)
+}
+
+// Bloatless 1.2.0 (brand extras, mockup A): groups with a tick, a count and the first names; a group
+// opens to its apps. "More · check first" is unticked; "Switched off" turns one back on.
+@Composable
+private fun ExtrasPage(state: PhoneManageState, onIntent: (PhoneManageIntent) -> Unit) {
+    val v = state.extras
+    ScreenTitle(stringResource(R.string.extras_title), size = TitleSize.HEADLINE)
+    val total = v.listed.size
+    if (total > 0) Text(msg(R.string.extras_sub, "ticked" to state.extrasTicks.size, "total" to total), style = CytTheme.type.bodySmall,
+        color = CytTheme.colors.textTertiary, modifier = Modifier.padding(top = 2.dp, bottom = 4.dp))
+    else Lead(stringResource(R.string.extras_none), Modifier.padding(top = 12.dp))
+    ExtraSections(v.main, more = false, state, onIntent)
+    if (v.more.isNotEmpty()) {
+        Overline(stringResource(R.string.extras_more), Modifier.padding(start = 4.dp, top = 16.dp, bottom = 0.dp))
+        ExtraSections(v.more, more = true, state, onIntent)
+    }
+    ResultNote(state)
+    if (v.switchedOff.isNotEmpty()) {
+        Overline(stringResource(R.string.extras_off_title), Modifier.padding(start = 4.dp, top = 16.dp, bottom = 8.dp))
+        ListGroup {
+            v.switchedOff.forEachIndexed { i, e ->
+                if (i > 0) ListDivider()
+                ListRow(e.name, subtitle = e.pkg.value, trailing = {
+                    TertiaryButton(stringResource(R.string.extras_turn_on), { onIntent(PhoneManageIntent.TurnBackOn(e.pkg)) }, enabled = !state.busy)
+                })
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExtraSections(sections: List<ExtraSection>, more: Boolean, state: PhoneManageState, onIntent: (PhoneManageIntent) -> Unit) {
+    for (s in sections) {
+        var open by rememberSaveable(s.group, more) { mutableStateOf(false) }
+        val pkgs = s.rows.map { it.entry.pkg }
+        val ticked = pkgs.count { it in state.extrasTicks }
+        val names = s.rows.take(3).joinToString(", ") { it.entry.name } + if (s.rows.size > 3) "…" else ""
+        ListGroup(Modifier.padding(top = 12.dp)) {
+            ListRow(groupName(s.group, state), subtitle = names, value = "$ticked/${s.rows.size}",
+                leading = { Tick(ticked == pkgs.size && pkgs.isNotEmpty(), partly = ticked in 1 until pkgs.size, enabled = !state.busy && s.rows.any { it.neededBy == null }) {
+                    onIntent(PhoneManageIntent.ToggleGroup(s.group, more)) } },
+                trailing = { CytIcon(if (open) CytIcons.ChevronUp else CytIcons.ChevronDown, null, tint = CytTheme.colors.textTertiary, size = 18.dp) },
+                onClick = { open = !open }, chevron = false)
+            if (open) s.rows.forEach { r ->
+                ListDivider()
+                val blocked = r.neededBy
+                val sub = listOfNotNull(r.entry.description, blocked?.let { msg(R.string.extras_needed_by, "app" to it.value) }, r.entry.pkg.value).joinToString("\n")
+                ListRow(r.entry.name, subtitle = sub, leading = { Tick(r.entry.pkg in state.extrasTicks, enabled = blocked == null && !state.busy) {
+                    onIntent(PhoneManageIntent.ToggleExtra(r.entry.pkg)) } },
+                    onClick = if (blocked == null && !state.busy) ({ onIntent(PhoneManageIntent.ToggleExtra(r.entry.pkg)) }) else null, chevron = false)
+            }
+        }
+    }
+}
+
+// A tick box in the brand colours (on: accent with a check; partly: accent with a dash).
+@Composable
+private fun Tick(on: Boolean, partly: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
+    val c = CytTheme.colors
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp)
+    val filled = on || partly
+    androidx.compose.foundation.layout.Box(
+        Modifier.size(24.dp).clip(shape)
+            .background(if (filled) c.accent.copy(alpha = if (enabled) 1f else 0.45f) else androidx.compose.ui.graphics.Color.Transparent, shape)
+            .border(2.dp, if (filled) androidx.compose.ui.graphics.Color.Transparent else c.textTertiary.copy(alpha = if (enabled) 1f else 0.45f), shape)
+            .toggleable(value = on, enabled = enabled, role = androidx.compose.ui.semantics.Role.Checkbox, onValueChange = { onClick() }),
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) {
+        if (filled) CytIcon(if (on) CytIcons.Check else CytIcons.Minus, null, tint = c.bg, size = 16.dp)
+    }
+}
+
+enum class PhonePage { MAIN, WHO, SUSPICIOUS, EXTRAS }
 
 @Composable
 fun PhoneManageScreen(state: PhoneManageState, onIntent: (PhoneManageIntent) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, initialPage: PhonePage = PhonePage.MAIN) {
     var page by rememberSaveable { mutableStateOf(initialPage) }
     val back = { if (page != PhonePage.MAIN) page = PhonePage.MAIN else onBack() }
-    ScreenScaffold(Glow.Tv, modifier, topBar = { CytTopBar(onBack = back) }, bottomBar = if (page == PhonePage.MAIN && !state.offline) ({
-        SecondaryButton(stringResource(R.string.phone_done), { onIntent(PhoneManageIntent.Leave); onBack() }, enabled = !state.busy)
-    }) else null) {
+    ScreenScaffold(Glow.Tv, modifier, topBar = { CytTopBar(onBack = back) }, bottomBar = when {
+        page == PhonePage.MAIN && !state.offline -> ({
+            SecondaryButton(stringResource(R.string.phone_done), { onIntent(PhoneManageIntent.Leave); onBack() }, enabled = !state.busy)
+        })
+        page == PhonePage.EXTRAS && state.extras.listed.isNotEmpty() -> ({
+            val n = state.extrasTicks.size
+            PrimaryButton(plural(R.string.extras_button, n), { onIntent(PhoneManageIntent.CleanExtras) }, enabled = n > 0 && !state.busy, loading = state.busy)
+        })
+        else -> null
+    }) {
         when (page) {
-            PhonePage.MAIN -> PhoneMain(state, onIntent, onWho = { page = PhonePage.WHO }, onSuspicious = { page = PhonePage.SUSPICIOUS })
+            PhonePage.MAIN -> PhoneMain(state, onIntent, onWho = { page = PhonePage.WHO }, onSuspicious = { page = PhonePage.SUSPICIOUS }, onExtras = { page = PhonePage.EXTRAS })
             PhonePage.WHO -> WhoPage(state, onIntent)
             PhonePage.SUSPICIOUS -> SuspiciousPage(state, onIntent)
+            PhonePage.EXTRAS -> ExtrasPage(state, onIntent)
         }
     }
     state.confirmRemove?.let { pkg ->
@@ -190,7 +293,7 @@ private fun ResultNote(state: PhoneManageState) {
 }
 
 @Composable
-private fun PhoneMain(state: PhoneManageState, onIntent: (PhoneManageIntent) -> Unit, onWho: () -> Unit, onSuspicious: () -> Unit) {
+private fun PhoneMain(state: PhoneManageState, onIntent: (PhoneManageIntent) -> Unit, onWho: () -> Unit, onSuspicious: () -> Unit, onExtras: () -> Unit = {}) {
     val phone = state.phone
     ScreenTitle(phone?.nickname ?: "", size = TitleSize.HEADLINE)
     if (phone != null) Text("${phone.facts.model} · Android ${phone.facts.release}", style = CytTheme.type.bodySmall, color = CytTheme.colors.textTertiary, modifier = Modifier.padding(top = 2.dp, bottom = 12.dp))
@@ -202,6 +305,13 @@ private fun PhoneMain(state: PhoneManageState, onIntent: (PhoneManageIntent) -> 
         DashStat(state.restorePointAtMs?.let { DateFormat.getDateInstance(DateFormat.SHORT).format(Date(it)) } ?: "–", stringResource(R.string.phone_stat_restore)),
     ))
     ResultNote(state)
+    // Bloatless 1.2.0: brand extras, only when the phone has some still switched on.
+    if (state.extras.listed.isNotEmpty()) ListGroup(Modifier.padding(top = 12.dp)) {
+        ListRow(stringResource(R.string.extras_card_title), subtitle = msg(R.string.extras_card_body, "count" to state.extrasTicks.size, "brand" to brandOf(state)),
+            leading = { IconTile(CytIcons.Shield) }, emphasised = true, onClick = onExtras, chevron = false)
+        ListDivider()
+        LinkRow(stringResource(R.string.extras_card_button), onExtras)
+    }
     ListGroup(Modifier.padding(top = 12.dp)) {
         ListRow(stringResource(R.string.phone_who), subtitle = stringResource(R.string.phone_who_sub), leading = { IconTile(CytIcons.Search) }, onClick = { onIntent(PhoneManageIntent.RefreshWho); onWho() })
         ListDivider()

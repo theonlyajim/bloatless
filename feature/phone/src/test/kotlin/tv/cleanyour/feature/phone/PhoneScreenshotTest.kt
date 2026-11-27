@@ -34,6 +34,27 @@ private val manage = PhoneManageState(phone = mak, loading = false, apps = listO
     suspicious = listOf(Suspect(game, setOf(Reason.DRAWS_OVER, Reason.HIDDEN_ICON, Reason.NEW), false), Suspect(cleaner, setOf(Reason.DRAWS_OVER, Reason.OUTSIDE_PLAY), false)),
     inFront = listOf(InFront(game.pkg, NOW, PackageName("com.whatsapp"), overlay = true), InFront(PackageName("com.whatsapp"), NOW - 120_000, null, false), InFront(cleaner.pkg, NOW - 660_000, null, false)),
     who = InFront(game.pkg, NOW, PackageName("com.whatsapp"), overlay = true), blockAds = BlockAdsTile.ON, sideloadBlocked = true, restorePointAtMs = NOW, switchedOff = 12)
+// Bloatless 1.2.0: a Redmi's brand extras (names and lines from the bundled UAD-ng list).
+private fun extra(pkg: String, tier: tv.cleanyour.core.spec.ExtraTier, group: tv.cleanyour.core.spec.ExtraGroup, name: String, line: String) =
+    tv.cleanyour.core.spec.ExtraEntry(PackageName(pkg), tier, group, name, emptyList(), line)
+private val R = tv.cleanyour.core.spec.ExtraTier.RECOMMENDED
+private val A = tv.cleanyour.core.spec.ExtraTier.ADVANCED
+private val msa = extra("com.miui.msa.global", R, tv.cleanyour.core.spec.ExtraGroup.ADS, "MSA (system ads)", "Analyzation of user behaviors to show you ads.")
+private val analytics = extra("com.miui.analytics", R, tv.cleanyour.core.spec.ExtraGroup.ADS, "Xiaomi Analytics", "This app is shady.")
+private val getapps = extra("com.xiaomi.mipicks", R, tv.cleanyour.core.spec.ExtraGroup.BRAND, "GetApps", "Xiaomi app store, pushes apps.")
+private val video = extra("com.miui.videoplayer", R, tv.cleanyour.core.spec.ExtraGroup.BRAND, "Mi Video", "Has a lot of ads, tracking.")
+private val fbs = extra("com.facebook.services", R, tv.cleanyour.core.spec.ExtraGroup.PARTNER, "Facebook Services", "Manages Facebook services in the background.")
+private val files = extra("com.mi.android.globalFileexplorer", A, tv.cleanyour.core.spec.ExtraGroup.BRAND, "Xiaomi Files Manager", "File manager.")
+private val notes = extra("com.miui.notes", R, tv.cleanyour.core.spec.ExtraGroup.BRAND, "Mi Notes", "Notes app.")
+private val withExtras = manage.copy(
+    phone = mak.copy(facts = mak.facts.copy(manufacturer = "Xiaomi")),
+    extras = tv.cleanyour.core.planner.ExtrasView(
+        main = listOf(tv.cleanyour.core.planner.ExtraSection(tv.cleanyour.core.spec.ExtraGroup.ADS, listOf(analytics, msa).map { tv.cleanyour.core.planner.ExtraRow(it) }),
+            tv.cleanyour.core.planner.ExtraSection(tv.cleanyour.core.spec.ExtraGroup.BRAND, listOf(getapps, video).map { tv.cleanyour.core.planner.ExtraRow(it) }),
+            tv.cleanyour.core.planner.ExtraSection(tv.cleanyour.core.spec.ExtraGroup.PARTNER, listOf(tv.cleanyour.core.planner.ExtraRow(fbs)))),
+        more = listOf(tv.cleanyour.core.planner.ExtraSection(tv.cleanyour.core.spec.ExtraGroup.BRAND, listOf(tv.cleanyour.core.planner.ExtraRow(files)))),
+        switchedOff = listOf(notes)),
+    extrasTicks = setOf(msa.pkg, analytics.pkg, getapps.pkg, fbs.pkg))
 private val pairing = ServiceRef("adb-R5CX20-abc", "192.168.1.23", 37001)
 
 object PhoneShots {
@@ -50,6 +71,9 @@ object PhoneShots {
         Shot("phone_manage", 1000.dp) { PhoneManageScreen(manage, {}, {}) },
         Shot("phone_manage_xiaomi_note", 1000.dp) { PhoneManageScreen(manage.copy(securitySettingsNeeded = true), {}, {}) },
         Shot("phone_manage_refused", 1000.dp) { PhoneManageScreen(manage.copy(lastResult = tv.cleanyour.core.flows.PhoneResult.REFUSED, lastReason = "com.swiftkey.keyboard: used by the phone"), {}, {}) },
+        Shot("phone_manage_extras_card", 1100.dp) { PhoneManageScreen(withExtras, {}, {}) },
+        Shot("phone_extras", 1400.dp) { PhoneManageScreen(withExtras, {}, {}, initialPage = PhonePage.EXTRAS) },
+        Shot("phone_extras_none") { PhoneManageScreen(manage, {}, {}, initialPage = PhonePage.EXTRAS) },
         Shot("phone_who", 1000.dp) { PhoneManageScreen(manage, {}, {}, initialPage = PhonePage.WHO) },
         Shot("phone_suspicious", 1200.dp) { PhoneManageScreen(manage, {}, {}, initialPage = PhonePage.SUSPICIOUS) },
         Shot("phone_remove_confirm") { PhoneManageScreen(manage.copy(confirmRemove = game.pkg), {}, {}, initialPage = PhonePage.WHO) },
