@@ -127,13 +127,15 @@ class Harness(val clock: FakeClock = FakeClock(Samples.NOW_MS), val facts: tv.cl
                   themes: tv.cleanyour.core.spec.ThemeSource = this.themes,
                   sessions: tv.cleanyour.core.session.SessionManager = this.sessions,
                   wrongFocus: (tv.cleanyour.core.model.TvId) -> tv.cleanyour.core.model.Component? = { null },
-                  homeHelper: Boolean = false, apps: SetupApps? = null, blockAds: BlockAds? = null) = SetupDeps(
+                  homeHelper: Boolean = false, apps: SetupApps? = null, blockAds: BlockAds? = null,
+                  encoder: ConfigEncoder = ConfigEncoder.Codec) = SetupDeps(
         discovery, sessions, prober, profiles, facts, runner, engine, gate, tvs, snapshots, ledger,
         FakeLauncherPin(Samples.launcherArtifact()), themes, restorePoint, FakeRestoreNote(), sessionEnd, access, clock, KeyCopy,
         blobs = blobs, dock = dock, screenLock = { true }, diagnostics = diagnostics,
         launchable = tv.cleanyour.core.probe.LaunchableApps { launchable ?: throw tv.cleanyour.core.probe.ProbeException(tv.cleanyour.core.probe.ProbeStage.LAUNCHER, "no answer") },
         log = FlowLog { logLines += it },
         homePrefs = HomePrefs(documents),
+        encoder = encoder,
         curtainPin = curtainPin,
         savedWifi = savedWifi,
         store = store,

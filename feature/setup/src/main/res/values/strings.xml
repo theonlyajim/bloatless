@@ -355,6 +355,7 @@
     <!-- Bloatless 2.0: the new home screen is on, with Setup's look (Glass by default) -->
     <string name="done_clean_title">Your TV is clean</string>
     <string name="done_clean_line">{count, plural, one {# thing switched off. Glass look on. Change it any time under Home screen.} other {# things switched off. Glass look on. Change it any time under Home screen.}}</string>
+    <string name="done_clean_line_other">{count, plural, one {# thing switched off. New home screen on. Change its look any time under Home screen.} other {# things switched off. New home screen on. Change its look any time under Home screen.}}</string>
     <string name="done_try_another">Try another look</string>
     <!-- 0.4.7 (PM 4): the TV keeps its own home screen, so the check mark is for the clean-up -->
     <string name="done_title_kept">Clean-up done</string>

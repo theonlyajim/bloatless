@@ -5,6 +5,8 @@ All notable changes to the app. Versions follow [semantic versioning](https://se
 ## Bloatless 2.0.0 (2026-12-02)
 - Bloatless is a TV app again. The phone and tablet part of 1.1.0 to 1.3.0 is gone from the app (it was getting
   too complicated); it is kept in the code's history (branch phones-archive, tag v1.3.0-phones) to try again later.
+  **Cleaned a phone with 1.1 to 1.3?** Run Undo everything for that phone in 1.3.0 before updating: 2.0 can no longer
+  put phone apps back (switched-off, muted or removed apps would have to be fixed by hand in the phone's Settings).
 - A cleaned TV gets the Glass look (the Glass style with the Navy picture). Change it any time under Home screen.
 - A calmer, lighter look for the app, which follows your phone's light or dark mode, and a new logo and icon.
 - "Your TV is clean" at the end, with "Try another look"; "Clean again" on the TV's page.

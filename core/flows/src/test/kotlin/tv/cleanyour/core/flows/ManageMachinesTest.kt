@@ -380,6 +380,21 @@ class ManageMachinesTest {
         assertEquals(1, h.diagnosticsClears)
     }
 
+    // Final review 4 (2.0): what 1.1 to 1.3 left on a phone (phone records, a phone's runs under tvs/ with no
+    // tv.json) goes too, so Delete everything deletes everything.
+    @Test fun deleteEverythingAlsoDeletesWhatPhoneModeLeft() = runTest(timeout = 30.seconds) {
+        val h = Harness()
+        h.knownTv()
+        h.documents.write("phones/448edb3ba88ee5c1/tv.json", "{}".toByteArray())
+        h.documents.write("tvs/448edb3ba88ee5c1/runs.txt", "x".toByteArray())
+        val m = AppSettingsMachine(h.manageDeps(), backgroundScope)
+        settle()
+        m.dispatch(AppSettingsIntent.Ask(AppConfirm.DELETE_EVERYTHING))
+        m.dispatch(AppSettingsIntent.DeleteEverything); settle()
+        assertTrue(h.documents.list("phones").isEmpty(), "phone records")
+        assertTrue(h.documents.list("tvs").isEmpty(), "a phone's runs")
+    }
+
     @Test fun resetMyKeyAlwaysPromptsAndClearsPasses() = runTest(timeout = 30.seconds) {
         val h = Harness()
         val tv = h.knownTv()

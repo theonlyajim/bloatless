@@ -58,11 +58,13 @@ val DarkCytColors = CytColors(
 // Bloatless 2.0, look B "Calm and light": an off-white page, white cards with no border, one green.
 val LightCytColors = CytColors(
     bg = Color(0xFFF6F5F2), surface1 = Color(0xFFFFFFFF), surface2 = Color(0xFFFFFFFF),
-    surface3 = Color(0xFFEDEBE6), rim = Color.Transparent, outline = Color.Transparent,
+    // Final review: a faint hairline (row dividers, outlined buttons); cards still read borderless.
+    surface3 = Color(0xFFEDEBE6), rim = Color.Transparent, outline = Color(0x0F000000),
     outlineStrong = Color(0x52000000), textPrimary = Color(0xFF1D2321),
     textSecondary = Color(0xFF4A5450), textTertiary = Color(0xFF5E6864),
     primary = Color(0xFF0F7F64), onPrimary = Color(0xFFFFFFFF), primaryPressed = Color(0xFF0B6A53),
-    accent = Color(0xFF13896D),
+    // Final review: the accent is also text ("by Ajim", links), so the AA green (#13896D was 3.99:1 on the page).
+    accent = Color(0xFF0F7F64),
     glowBrand = Color(0xFF1D9E75), glowTv = Color(0xFF1D9E75),
     success = Color(0xFF157030), successContainer = Color(0xFFE3F4E8),
     onSuccessContainer = Color(0xFF0F5A26), warning = Color(0xFF8F5300),

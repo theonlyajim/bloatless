@@ -39,7 +39,7 @@ class DoneCopyTest {
         override fun dismissCard() {}
     }
     private val clean = SetupState.Done(Samples.miTvId(), DoneSummary(23, true, Samples.NOW_MS, emptyList(), false), null)
-    private val connected = SetupExtras(tvName = "Mi TV 4A", chip = ChipState.CONNECTED)
+    private val connected = SetupExtras(tvName = "Mi TV 4A", chip = ChipState.CONNECTED, doneGlass = true)
     private val line = "23 things switched off. Glass look on. Change it any time under Home screen."
 
     @Test fun cleanDoneSaysGlassAndOffersAnotherLook() {
@@ -57,6 +57,9 @@ class DoneCopyTest {
             clean to connected.copy(helperOn = true),
             clean.copy(summary = clean.summary.copy(homeScreenOn = false)) to connected.copy(homePossible = false, homeBlock = HomeBlock.CASTING, brand = "Google"),
             clean.copy(summary = clean.summary.copy(homeScreenOn = false)) to connected.copy(doneHomeKept = HomeOutcome.TIMED_OUT),
+            // Final review 2: partial (some things wouldn't switch off) and nothing changed keep their words too.
+            clean.copy(summary = clean.summary.copy(skipped = listOf("Mi Video"))) to connected,
+            clean.copy(summary = clean.summary.copy(switchedOff = 0, homeScreenOn = false)) to connected.copy(doneNothing = true),
         )
         var i by mutableStateOf(0)
         compose.setContent { CytTheme(reducedMotion = true) { endings[i].let { (s, e) -> DoneScreen(s, e, actions) } } }
@@ -66,5 +69,14 @@ class DoneCopyTest {
             compose.onNodeWithText(line).assertDoesNotExist()
             compose.onNodeWithText("Try another look").assertDoesNotExist()
         }
+    }
+
+    // Final review 1: a look other than Glass (a saved one, or one picked in the look step) is not called Glass.
+    @Test fun anotherLookIsNotCalledGlass() {
+        compose.setContent { CytTheme(reducedMotion = true) { DoneScreen(clean, connected.copy(doneGlass = false), actions) } }
+        compose.onNodeWithText("Your TV is clean").assertExists()
+        compose.onNodeWithText(line).assertDoesNotExist()
+        compose.onNodeWithText("23 things switched off. New home screen on. Change its look any time under Home screen.").assertExists()
+        compose.onNodeWithText("Try another look").assertExists()
     }
 }

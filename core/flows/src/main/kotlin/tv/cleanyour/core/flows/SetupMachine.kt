@@ -1,5 +1,6 @@
 package tv.cleanyour.core.flows
 
+import tv.cleanyour.core.spec.StyleId
 import tv.cleanyour.core.spec.PlacesKeys
 import tv.cleanyour.core.spec.PrayerKeys
 import tv.cleanyour.core.planner.HomeHelper
@@ -172,6 +173,8 @@ data class SetupExtras(
     // the launcher's ThemeProvider) did not reach the TV while the new home screen took over (the
     // look's steps CONTINUE); Done says so and the choice is saved for the Look sheet.
     val doneLookFailed: Boolean = false,
+    // Bloatless 2.0: the look that reached the TV is Setup's Glass (the Glass style with the Navy picture).
+    val doneGlass: Boolean = false,
     // Bloatless 1.0.6: the apps the Customise sheet offers under "Apps to add" (empty hides the group),
     // and on Done the chosen ones while they are added; Finish waits until none is still busy.
     val offeredApps: List<AppOffer> = emptyList(),
@@ -1352,6 +1355,7 @@ class SetupMachine(
         // Done says so, and the choice is saved anyway so the Look sheet opens on it and "Put it on
         // the TV" sends it again. The same steps as the log's and the report's "look not sent" line.
         val lookFailed = homeOn && skipped.any { RunLines.isLookSend(it) }
+        val glass = homeOn && !lookFailed && setupHome?.choice?.let { it.style == StyleId.GLASS.id && it.picture == HomeScreenMachine.GLASS_CHOICE.picture } == true
         val chosenApps = record.wizard?.apps.orEmpty()   // Bloatless 1.0.6: read before the draft ends below
         val chosenBlockAds = record.wizard?.blockAds == true   // Bloatless 1.0.9: likewise
         val done = record.copy(
@@ -1399,7 +1403,7 @@ class SetupMachine(
         val homeKept = f?.home?.takeIf { !homeOn && it != HomeOutcome.CONFIRMED && plan?.sections?.isNotEmpty() == true }
         if (lookFailed) deps.log.line("setup: the look did not reach the TV; the choice is kept for the Look sheet")
         mutableExtras.update { it.copy(doneLines = skippedNames, doneKept = keptNames, doneNothing = off == 0 && !homeOn && !changed, doneNothingWhy = why,
-            keepsDebugging = keepsDebugging(tvId), doneHomeKept = homeKept, doneLookFailed = lookFailed,
+            keepsDebugging = keepsDebugging(tvId), doneHomeKept = homeKept, doneLookFailed = lookFailed, doneGlass = glass,
             // Bloatless 1.0.9: Finish waits from the moment Done shows, through the restore point and the screenshot to Block ads.
             blockAdsBusy = chosenBlockAds && deps.blockAds != null && session != null && f?.status != RunStatus.ABANDONED) }
         send(Ev.ShowDone(tvId, DoneSummary(off, homeOn, restorePointAt, skippedNames, recommended, restorePointEarlier)))

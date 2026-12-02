@@ -218,6 +218,10 @@ class AppSettingsMachine(
             d.tvs.forget(tv.id)
             attempt { d.engine.abandon(tv.id) }   // as in Forget this TV: the engine drops a run whose journal is gone
         }
+        // Bloatless 2.0 (final review 4): what phone mode (1.1 to 1.3) left: phone records, and a phone's runs
+        // under tvs/ with no TV record.
+        attempt { d.documents.deleteTree("phones") }
+        attempt { for (id in d.documents.list("tvs")) d.documents.deleteTree("tvs/$id") }
         attempt { d.documents.deleteTree("registry") }
         attempt { d.documents.delete("settings.txt") }
         attempt { d.documents.delete(CandidateChoices.PATH) }   // test build: the answers on the candidate list card

@@ -19,16 +19,21 @@ import kotlin.time.Duration.Companion.seconds
 // Bloatless 2.0: a TV this phone never customised gets the Glass look (the Glass style with the Navy
 // picture, gallery id "glass") from Setup; a look this phone saved for the TV is kept.
 class GlassDefaultTest {
-    private suspend fun TestScope.cleaned(h: Harness): SetupState.Done {
+    private suspend fun TestScope.cleaned(h: Harness, encoder: ConfigEncoder = ConfigEncoder.Codec): SetupState.Done =
+        cleanedMachine(h, encoder).state.value as SetupState.Done
+
+    private suspend fun TestScope.cleanedMachine(h: Harness, encoder: ConfigEncoder = ConfigEncoder.Codec): SetupMachine {
         h.sessions.allowPromptFor[HOST] = "AB:CD:7F:2A"
         h.engine.onStart = { p -> finish(p, RunStatus.COMPLETED, if (p.kind == PlanKind.SETUP) HomeOutcome.CONFIRMED else null) }
-        val m = h.setup(backgroundScope)
+        h.setupPlan = h.plan(listOf(tv.cleanyour.core.model.Op.Disable(adPkg)), takeover = true)   // the new home screen is planned
+        val m = SetupMachine(h.setupDeps(encoder = encoder), backgroundScope)
         h.discovery.emit(DiscoveryEvent.Found(miTvFound)); settle()
         m.dispatch(SetupIntent.Start); settle()
         h.discovery.open5555[HOST] = true
         settle(2_100); settle(700)
         m.dispatch(SetupIntent.MakeItClean); settle()
-        return assertIs<SetupState.Done>(m.state.value)
+        assertIs<SetupState.Done>(m.state.value, "state: ${m.state.value}")
+        return m
     }
 
     private fun Harness.setupRequest() = assertNotNull(planner.requests.filterIsInstance<PlanRequest.Setup>().lastOrNull())
@@ -59,4 +64,14 @@ class GlassDefaultTest {
         cleaned(h)
         assertEquals(null, h.setupRequest().wallpaper, "the saved Calm look with no picture, not Glass")
     }
+
+    // Final review 1: Done says "Glass look on" only when the look sent was Glass.
+    @Test fun doneKnowsWhenTheLookWasGlass() = runTest(timeout = 30.seconds) {
+        val glass = cleanedMachine(Harness().apply { withGallery() })
+        assertTrue(glass.extras.value.doneGlass, "a first Setup sends Glass")
+        val h = Harness().apply { withGallery() }
+        HomePrefs(h.documents).save(Samples.miTvId(), HomeChoice(emptyList(), null, picture = "none", style = StyleId.CALM.id))
+        assertEquals(false, cleanedMachine(h).extras.value.doneGlass, "the saved Calm look was sent")
+    }
+
 }

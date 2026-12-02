@@ -928,7 +928,7 @@ fun DoneScreen(state: SetupState.Done, extras: SetupExtras, actions: SetupAction
         val nothing = extras.doneNothing
         // Bloatless 2.0: the new home screen is on with Setup's look (Glass unless the person chose another):
         // "Your TV is clean", and another look one tap away. Every other ending keeps its words.
-        val clean = !nothing && kept == null && s.homeScreenOn && !extras.doneLookFailed && !(extras.helperOn && extras.doneHomeKept == null)
+        val clean = !nothing && kept == null && s.homeScreenOn && s.skipped.isEmpty() && !extras.doneLookFailed && !(extras.helperOn && extras.doneHomeKept == null)
         ScreenTitle(stringResource(when { nothing -> R.string.done_title_nothing; kept != null -> R.string.done_title_kept; clean -> R.string.done_clean_title; else -> R.string.done_title }),
             Modifier.padding(top = 22.dp), size = TitleSize.DISPLAY)
         val lead = when {
@@ -941,7 +941,7 @@ fun DoneScreen(state: SetupState.Done, extras: SetupExtras, actions: SetupAction
             })
             // RFC-HELPER-1 (test build): the helper's redirect, never "New home screen on" as for the switch.
             extras.helperOn && extras.doneHomeKept == null -> msg(R.string.done_body_helper, "count" to s.switchedOff)
-            clean -> msg(R.string.done_clean_line, "count" to s.switchedOff)
+            clean -> msg(if (extras.doneGlass) R.string.done_clean_line else R.string.done_clean_line_other, "count" to s.switchedOff)
             s.homeScreenOn -> msg(R.string.done_body, "count" to s.switchedOff)
             blocked != null -> msg(R.string.done_body_home_kept, "count" to s.switchedOff)
             else -> msg(R.string.done_body_no_home, "count" to s.switchedOff)

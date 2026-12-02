@@ -32,6 +32,8 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        // Bloatless 2.0: phone mode (1.1 to 1.3) left a "pairing" notification channel; it has no use now.
+        runCatching { getSystemService(android.app.NotificationManager::class.java)?.deleteNotificationChannel("pairing") }
         graph.credentialGate.attach(this)
         setContent {
             // Bloatless 2.0 (look B): light or dark as the phone is set.
