@@ -520,6 +520,7 @@ internal fun ColumnScope.ForgetContent(tvName: String, onIntent: (TvSettingsInte
 fun AppSettingsScreen(state: AppSettingsState, onIntent: (AppSettingsIntent) -> Unit, onBack: () -> Unit, onOpenRelease: () -> Unit, modifier: Modifier = Modifier,
     details: DetailsUi = DetailsUi(), onDetails: (share: Boolean) -> Unit = {}) {
     var licences by rememberSaveable { mutableStateOf(false) }
+    var credits by rememberSaveable { mutableStateOf(false) }
     var connection by rememberSaveable { mutableStateOf(false) }
     var privacy by rememberSaveable { mutableStateOf(false) }
     ScreenScaffold(Glow.Tv, modifier, topBar = { CytTopBar(onBack = onBack) }) {
@@ -562,6 +563,8 @@ fun AppSettingsScreen(state: AppSettingsState, onIntent: (AppSettingsIntent) -> 
             }
         }
         ListGroup(Modifier.padding(top = 12.dp)) {
+            ListRow(stringResource(R.string.appsettings_credits), onClick = { credits = true })
+            ListDivider()
             ListRow(stringResource(R.string.appsettings_licences), onClick = { licences = true })
             ListDivider()
             ListRow(stringResource(R.string.appsettings_privacy), onClick = { privacy = true })
@@ -581,10 +584,27 @@ fun AppSettingsScreen(state: AppSettingsState, onIntent: (AppSettingsIntent) -> 
         }
     }
     if (licences) CytBottomSheet({ licences = false }) { LicencesContent() }
+    if (credits) CytBottomSheet({ credits = false }) { CreditsContent() }
     if (privacy) CytBottomSheet({ privacy = false }) { PrivacyContent(online = state.updateCheck || state.addOns) }
     if (connection) CytBottomSheet({ connection = false }) { DetailsContent(details, onDetails) }
     state.confirm?.let { what ->
         CytBottomSheet({ onIntent(AppSettingsIntent.CancelConfirm) }) { ConfirmContent(what, state.working, onIntent) }
+    }
+}
+
+// Bloatless 2.0: thanks to the lab rat who tested every build.
+@Composable
+internal fun ColumnScope.CreditsContent() {
+    SheetHeader(stringResource(R.string.appsettings_credits))
+    ListGroup(Modifier.padding(top = 16.dp)) {
+        Column(Modifier.padding(16.dp)) {
+            Text(stringResource(R.string.credits_lab_rat), style = CytTheme.type.titleMedium, color = CytTheme.colors.textPrimary)
+            Text(stringResource(R.string.credits_line1), style = CytTheme.type.bodyMedium, color = CytTheme.colors.textSecondary, modifier = Modifier.padding(top = 8.dp))
+            Text(stringResource(R.string.credits_line2), style = CytTheme.type.bodyMedium, color = CytTheme.colors.textSecondary, modifier = Modifier.padding(top = 6.dp))
+        }
+    }
+    ListGroup(Modifier.padding(top = 12.dp)) {
+        ListRow(stringResource(R.string.credits_made))
     }
 }
 

@@ -35,6 +35,12 @@
     <string name="manage_thumbnail_cd">The last picture from {tv}. Tap to refresh.</string>
     <!-- 0.4.7 (UX finding 20, PM 11): the one name for the way back into Setup, shown for every TV -->
     <string name="manage_clean_again">Clean again</string>
+    <!-- Bloatless 2.0: credits -->
+    <string name="appsettings_credits">Credits</string>
+    <string name="credits_lab_rat">🐀 Tikus makmal: Hamdan a.k.a Gopal</string>
+    <string name="credits_line1">Tested every build so your TV didn\'t have to.</string>
+    <string name="credits_line2">No TVs were harmed. Gopal\'s TV, on the other hand…</string>
+    <string name="credits_made">Made by Ajim. Built on Clean Your TV (MIT). Thanks to its makers.</string>
     <string name="manage_level_simple">Simple</string>
     <string name="manage_level_custom">Custom</string>
     <string name="manage_level_simple_note">Switches off the usual clutter and keeps everything else.</string>

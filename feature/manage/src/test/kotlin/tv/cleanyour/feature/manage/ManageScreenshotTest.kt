@@ -355,6 +355,7 @@ object ManageShots {
         Shot("appsettings_key_tee", tall) { AppSettingsScreen(appSettings(backing = "TEE"), {}, {}, {}) },
         Shot("appsettings_key_wrapped", tall) { AppSettingsScreen(appSettings(backing = "WRAPPED_SOFTWARE"), {}, {}, {}) },
         Shot("appsettings_licences") { SheetOver({ AppSettingsScreen(appSettings(), {}, {}, {}) }) { LicencesContent() } },
+        Shot("appsettings_credits") { SheetOver({ AppSettingsScreen(appSettings(), {}, {}, {}) }) { CreditsContent() } },
         Shot("appsettings_details") { SheetOver({ AppSettingsScreen(appSettings(), {}, {}, {}) }) { DetailsContent(DetailsUi(), {}) } },
         Shot("appsettings_details_copied") { SheetOver({ AppSettingsScreen(appSettings(), {}, {}, {}) }) { DetailsContent(DetailsUi(copied = true), {}) } },
         Shot("appsettings_privacy") { SheetOver({ AppSettingsScreen(appSettings(), {}, {}, {}) }) { PrivacyContent() } },
