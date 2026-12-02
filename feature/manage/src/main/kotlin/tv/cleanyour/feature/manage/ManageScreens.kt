@@ -52,6 +52,7 @@ import tv.cleanyour.core.flows.UpdateCheck
 import tv.cleanyour.core.model.Level
 import tv.cleanyour.core.model.PackageName
 import tv.cleanyour.core.planner.PlanKind
+import tv.cleanyour.ui.design.component.BloatlessLogo
 import tv.cleanyour.ui.design.component.DashGrid
 import tv.cleanyour.ui.design.component.DashStat
 import tv.cleanyour.ui.design.component.DashStats
@@ -118,8 +119,12 @@ fun ManageScreen(state: ManageState, onIntent: (ManageIntent) -> Unit, modifier:
             trailing = { CytIconButton(CytIcons.Settings, stringResource(R.string.manage_settings_cd), { onIntent(ManageIntent.AppSettings) }) },
         )
     }) {
-        ScreenTitle(stringResource(R.string.manage_title), titleTop)
-        Text(stringResource(R.string.dash_by), style = CytTheme.type.bodyMedium, color = CytTheme.colors.accent, modifier = Modifier.padding(top = 2.dp))
+        // Bloatless 2.0: the logo left of the name, "by Ajim" under the name.
+        androidx.compose.foundation.layout.Row(titleTop, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            BloatlessLogo(Modifier.padding(end = 10.dp), size = 32.dp)
+            ScreenTitle(stringResource(R.string.manage_title))
+        }
+        Text(stringResource(R.string.dash_by), style = CytTheme.type.bodyMedium, color = CytTheme.colors.accent, modifier = Modifier.padding(top = 2.dp, start = 46.dp))
         if (state.offline) {
             Banner(
                 stringResource(R.string.manage_offline_banner), BannerTone.NEUTRAL, Modifier.padding(top = 16.dp), icon = CytIcons.WifiOff,
