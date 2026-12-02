@@ -4,7 +4,6 @@ plugins { id("cleanyourtv.jvm") }
 dependencies {
     api(project(":core:spec"))
     api(project(":core:ops"))
-    api(project(":core:probe"))   // Bloatless 1.1.0: PhoneApp and PhoneRoles for phone plans
     testImplementation(project(":testing:fixtures"))
 }
 

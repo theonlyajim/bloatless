@@ -1,7 +1,5 @@
 package tv.cleanyour.core.ops
 
-import tv.cleanyour.core.model.AppOpMode
-import tv.cleanyour.core.model.AppOpName
 import tv.cleanyour.core.model.CLASS_RE
 import tv.cleanyour.core.model.Component
 import tv.cleanyour.core.model.EnabledState
@@ -167,25 +165,6 @@ class ShellRenderer(private val watchdogVariant: WatchdogVariant = WatchdogVaria
             require(op.pkg.value == LAUNCHER_PACKAGE) { "app-ops are set for $LAUNCHER_PACKAGE only" }
             Rendered(op, lines(line("appops", "set", pkg(op.pkg), op.appOp.name, "allow")), null, Privilege.COMMUNITY, null, T_DEFAULT, CAP_DEFAULT)
         }
-        // Bloatless 1.1.2 (field test): on Android 13+ the POST_NOTIFICATION app-op follows the
-        // POST_NOTIFICATIONS permission, and `appops set ... ignore` alone is put straight back to allow.
-        // There (op.permission, from the planner) Mute takes the permission away, user-fixed so the app
-        // can't ask again, like Settings does; Unmute clears the flags and gives it back. Each its own line.
-        is Op.SetAppOp -> if (op.permission && op.appOp == AppOpName.POST_NOTIFICATION) {
-            val p = writePkg(op.pkg)
-            val perm = "android.permission.POST_NOTIFICATIONS"
-            val permLines = if (op.mode == AppOpMode.IGNORE || op.mode == AppOpMode.DENY)
-                lines(line(PM, "revoke", USER, "0", p, perm), line(PM, "set-permission-flags", USER, "0", p, perm, "user-set", "user-fixed"))
-            else lines(line(PM, "clear-permission-flags", USER, "0", p, perm, "user-set", "user-fixed"), line(PM, "grant", USER, "0", p, perm))
-            Rendered(op, permLines + lines(
-                line("appops", "set", USER, "0", p, op.appOp.name, op.mode.name.lowercase()),
-                line("appops", "get", USER, "0", p, op.appOp.name)), null, Privilege.PROFILE_STEP, null, T_DEFAULT, CAP_DEFAULT)
-        // RFC-PHONE-1: set, then read back; the read's own output is checked (no verify read).
-        } else Rendered(op, lines(
-            line("appops", "set", USER, "0", writePkg(op.pkg), op.appOp.name, op.mode.name.lowercase()),
-            line("appops", "get", USER, "0", writePkg(op.pkg), op.appOp.name)), null, Privilege.PROFILE_STEP, null, T_DEFAULT, CAP_DEFAULT)
-        is Op.RemoveUserApp -> Rendered(op, lines(line(PM, "uninstall", USER, "0", writePkg(op.pkg))), null, Privilege.PROFILE_STEP,
-            Op.Read(ProbeKind.PACKAGES), T_PM, CAP_DEFAULT)
         is Op.ArmHelperWatchdog -> {
             val text = HelperLines.watchdog(watchdogVariant, op.component, op.seconds, op.token, op.offIfEmpty)
             Rendered(op, listOf(line("rm", "-f", tokenFile(op.token).absolute), ShellLine(text)), null, Privilege.TAKEOVER,
@@ -280,8 +259,6 @@ class ShellRenderer(private val watchdogVariant: WatchdogVariant = WatchdogVaria
         is Op.ArmHelperWatchdog -> Op.KillWatchdog(op.token)
         is Op.AccessibilityRemove -> null
         is Op.AppOpAllow -> null
-        is Op.SetAppOp -> Op.SetAppOp(op.pkg, op.appOp, prior.settingValue?.let { m -> AppOpMode.entries.firstOrNull { it.name.equals(m, ignoreCase = true) } } ?: AppOpMode.DEFAULT, op.permission)
-        is Op.RemoveUserApp -> null
         is Op.Uninstall, is Op.RemoveFile, is Op.RestartHome, is Op.StartActivity, is Op.Mkdir,
         is Op.ConfirmHome, is Op.KillWatchdog, is Op.VerifyHome, is Op.Read, is Op.Settle, is Op.CheckDns,
         Op.PressHome, Op.Reboot, Op.DebugOff, is Op.CurtainCue -> null
@@ -339,21 +316,6 @@ class ShellRenderer(private val watchdogVariant: WatchdogVariant = WatchdogVaria
                 else mismatch("Status: ok and no Error from am start -W")
             // Bloatless 1.0.9: the name resolved ("PING host (ip)"), whether or not the ping was answered.
             is Op.CheckDns -> if (lines.any { it.startsWith("PING ") }) VerifyResult.Ok else VerifyResult.Mismatch("PING ${op.host}", lines.firstOrNull() ?: "<nothing>")
-            // RFC-PHONE-1: `appops get` prints "OP: mode..." (or "No operations." once back to default).
-            // Android 13+: "Uid mode: POST_NOTIFICATION: ignore" is the line that counts for notifications.
-            is Op.SetAppOp -> if (op.appOp == AppOpName.POST_NOTIFICATION) {
-                val wantMuted = op.mode == AppOpMode.IGNORE || op.mode == AppOpMode.DENY
-                // Unmute checks only our own (package) mode: an app that never asked for notifications keeps
-                // its "Uid mode: … ignore", and that is the app, not a failed step.
-                val muted = lines.any { l -> MUTED_LINE.matches(l.trim()) && (wantMuted || !l.trim().startsWith("Uid mode:")) }
-                if (muted == wantMuted) VerifyResult.Ok else VerifyResult.Mismatch(if (wantMuted) "POST_NOTIFICATION: ignore" else "notifications allowed", lines.joinToString(" | ").ifBlank { "<nothing>" })
-            } else {
-                val want = op.mode.name.lowercase()
-                val ok = lines.any { it.startsWith("${op.appOp.name}: $want") } || (op.mode == AppOpMode.DEFAULT && lines.any { it.startsWith("No operations") })
-                if (ok) VerifyResult.Ok else VerifyResult.Mismatch("${op.appOp.name}: $want", lines.firstOrNull() ?: "<nothing>")
-            }
-            is Op.RemoveUserApp -> if (lines.none { it.startsWith("package:") && it.endsWith("=" + op.pkg.value) }) VerifyResult.Ok
-                else VerifyResult.Mismatch("no package:…=${op.pkg.value}", "still installed")
             is Op.Mkdir, is Op.RestartHome, is Op.Read, is Op.Settle,
             Op.PressHome, Op.Reboot, Op.DebugOff, is Op.CurtainCue, is Op.AppOpAllow -> VerifyResult.Ok
         }
@@ -428,7 +390,6 @@ class ShellRenderer(private val watchdogVariant: WatchdogVariant = WatchdogVaria
         private const val SETTINGS = "settings"
         private const val DUMPSYS = "dumpsys"
         private const val USER = "--user"
-        private val MUTED_LINE = Regex("^(Uid mode: )?POST_NOTIFICATION: (ignore|deny)\\b.*")
         private val HOME_ARGV = arrayOf(CMD, "package", "resolve-activity", "--brief", "-c", "android.intent.category.HOME", "-a", "android.intent.action.MAIN")
         private val SCREEN_PNG = RemotePath(RemoteDir.TMP, listOf("screen.png"))
         private val PID_RE = Regex("^[0-9]{1,10}$")

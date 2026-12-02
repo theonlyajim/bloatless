@@ -21,7 +21,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import tv.cleanyour.core.model.DebugState
 import tv.cleanyour.core.model.DeviceFacts
-import tv.cleanyour.core.model.DeviceKind
 import tv.cleanyour.core.model.Endpoint
 import tv.cleanyour.core.model.LauncherState
 import tv.cleanyour.core.model.Level
@@ -42,24 +41,23 @@ import tv.cleanyour.core.store.TvRepository
 // written atomically by the store on every upsert. `load()` runs once before the first frame so
 // the start destination is decided from disk (ARCHITECTURE 2.2). A record that does not parse is
 // skipped, never fatal: the rest of the TVs still open.
-// Bloatless 1.1.0: `root` "phones" keeps phones and tablets apart (PhoneRepository); TVs keep "tvs".
-class DocumentTvRepository(private val store: DocumentStore, private val root: String = "tvs") : TvRepository {
+class DocumentTvRepository(private val store: DocumentStore) : TvRepository {
     private val state = MutableStateFlow<List<Tv>>(emptyList())
     override val tvs: StateFlow<List<Tv>> = state.asStateFlow()
     private val lock = Mutex()
 
     suspend fun load() = lock.withLock {
-        val ids = store.list(root)
-        state.value = ids.mapNotNull { id -> store.read("$root/$id/tv.json") { runCatching { TvJson.decode(it) }.getOrNull() } }
+        val ids = store.list("tvs")
+        state.value = ids.mapNotNull { id -> store.read("tvs/$id/tv.json") { runCatching { TvJson.decode(it) }.getOrNull() } }
     }
 
     override suspend fun upsert(tv: Tv) = lock.withLock {
-        store.write("$root/${tv.id.value}/tv.json", TvJson.encode(tv))
+        store.write("tvs/${tv.id.value}/tv.json", TvJson.encode(tv))
         state.update { list -> if (list.any { it.id == tv.id }) list.map { if (it.id == tv.id) tv else it } else list + tv }
     }
 
     override suspend fun forget(tvId: TvId) = lock.withLock {
-        store.delete("$root/${tvId.value}/tv.json")
+        store.delete("tvs/${tvId.value}/tv.json")
         state.update { list -> list.filterNot { it.id == tvId } }
     }
 }
@@ -83,7 +81,7 @@ object TvJson {
             "curtain" to p(w.curtain), "columns" to p(w.columns), "picture" to p(w.picture), "look" to p(w.look),
             "homeHelper" to p(w.homeHelper), "apps" to JsonArray(w.apps.sorted().map { p(it) }), "block_ads" to p(w.blockAds)) } ?: JsonNull),
         "lastSeenAt" to p(tv.lastSeenAt), "debugging" to p(tv.debugging.name),
-    ).let { o -> if (tv.kind == DeviceKind.TV) o else JsonObject(o + ("kind" to p(tv.kind.name))) }).encodeToByteArray()   // RFC-PHONE-1: a TV's JSON is unchanged
+    )).encodeToByteArray()
 
     fun decode(bytes: ByteArray): Tv {
         val o = json.parseToJsonElement(bytes.decodeToString()).jsonObject
@@ -110,7 +108,6 @@ object TvJson {
                 apps = if (w["apps"] is JsonArray) w.strings("apps").filter { it in SetupApps.IDS }.toSet() else emptySet(),
                 blockAds = (w["block_ads"] as? kotlinx.serialization.json.JsonPrimitive)?.content == "true") },   // Bloatless 1.0.6
             lastSeenAt = o.long("lastSeenAt") ?: 0, debugging = DebugState.valueOf(o.str("debugging") ?: "UNKNOWN"),
-            kind = o.str("kind")?.let { k -> DeviceKind.entries.firstOrNull { it.name == k } } ?: DeviceKind.TV,
         )
     }
 

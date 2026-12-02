@@ -39,7 +39,6 @@ class MainActivity : ComponentActivity() {
                 var start by remember { mutableStateOf<Dest?>(null) }
                 LaunchedEffect(Unit) {
                     graph.tvs.load()
-                    graph.phones.load()   // Bloatless 1.1.0
                     start = startKey(resolveStart(graph.tvs.tvs.value, graph.seams.journal))
                 }
                 val s = start

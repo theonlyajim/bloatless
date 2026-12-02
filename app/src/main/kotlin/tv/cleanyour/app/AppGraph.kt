@@ -112,8 +112,7 @@ class AppGraph(context: Context, val appVersion: String = versionOf(context), va
 
     // W2: the phone's ADB key and the sessions (RFC-W2-3; plain TCP, no TLS in 0.1).
     val signer = DeferredAdbSigner(workScope) { KeystoreAdbSigner.create(app) }
-    val phoneKey = tv.cleanyour.android.platform.KeystoreTlsIdentity()   // Bloatless 1.1.0: Wireless debugging's own key
-    val keyInfo = SignerKeyInfo(signer, phoneKey)
+    val keyInfo = SignerKeyInfo(signer)
     val sessions = AdbSessionManager(PlainSocketFactory(), signer, tls = null, clock = clock, scope = workScope, log = { CytLog.i(it) })
 
     // W4: the probe and the bundled tables.
@@ -177,27 +176,6 @@ class AppGraph(context: Context, val appVersion: String = versionOf(context), va
     val gate = GateKeeper(credentialGate, clock, copy)
     val ledger = RunLedger(documents, journal)
     val runner = PlanRunner(planner, engine, gate, ledger, facts, snapshots, prober)
-    // Bloatless 1.1.0 (phones and tablets, RFC-PHONE-1): apart from every TV object above. Phones pair with the
-    // 6-digit code, connect over Wireless debugging's TLS with the phone-mode key, and live under phones/.
-    val phones = tv.cleanyour.core.flows.PhoneRepository(documents)
-    // NoAuthSigner: phones authenticate by TLS; the TV key never signs a token on this path.
-    val phoneSessions = AdbSessionManager(tv.cleanyour.android.platform.PhoneSocketFactory(), tv.cleanyour.adb.wire.NoAuthSigner,
-        tls = tv.cleanyour.android.platform.AndroidTlsUpgrader(phoneKey), clock = clock, scope = workScope, log = { CytLog.i(it) })
-    // Other phones (the shared discovery) and this phone's own services (self-mode), for the phone flows only.
-    val phoneDiscovery = tv.cleanyour.core.flows.MergedDiscovery(discovery, tv.cleanyour.android.platform.SelfAdbDiscovery(app))
-    val phoneAccess = tv.cleanyour.core.flows.PhoneAccess(phoneSessions, phoneDiscovery, phones, clock, prober, tv.cleanyour.core.probe.DeviceKinds,
-        pairer = { host, port, code ->
-            if (android.os.Build.VERSION.SDK_INT < 29) tv.cleanyour.core.flows.PairResult.Failed("needs Android 10 on this phone")
-            else runCatching {
-                CytLog.i("phone: pairing on port $port")
-                val channel = tv.cleanyour.android.platform.AndroidTlsChannel.open(host, port, phoneKey)
-                when (val r = tv.cleanyour.adb.pairing.PairingClient(phoneKey).pair(channel, code)) {
-                    is tv.cleanyour.adb.pairing.PairingResult.Paired -> tv.cleanyour.core.flows.PairResult.Paired(r.deviceGuid)
-                    tv.cleanyour.adb.pairing.PairingResult.WrongCode -> tv.cleanyour.core.flows.PairResult.WrongCode
-                    is tv.cleanyour.adb.pairing.PairingResult.Failed -> tv.cleanyour.core.flows.PairResult.Failed(r.reason)
-                }
-            }.getOrElse { e -> CytLog.w("phone pairing failed", e); tv.cleanyour.core.flows.PairResult.Failed(e.javaClass.simpleName) }
-        })
     val restorePoint = RestorePointWriter(restoreFiles, blobs, ledger, runner)
     val access = TvAccess(sessions, discovery, tvs, clock, log = FlowLog { CytLog.i(it) })
     val sessionEnd = SessionEnd(sessions, discovery, tvs, runner, foreground)
@@ -268,22 +246,6 @@ class AppGraph(context: Context, val appVersion: String = versionOf(context), va
 
     fun setup(scope: CoroutineScope, start: SetupStart) = SetupMachine(setupDeps, scope, start)
     fun manage(scope: CoroutineScope, tvId: TvId?) = ManageMachine(manageDeps, scope, tvId)
-
-    // Bloatless 1.1.0 (phones): this phone's own addresses (self-mode finds its own pairing service), and
-    // whether a saved phone is this one.
-    fun ownHosts(): Set<String> = runCatching {
-        java.net.NetworkInterface.getNetworkInterfaces().toList().flatMap { it.inetAddresses.toList() }
-            .filterIsInstance<java.net.Inet4Address>().mapNotNull { it.hostAddress }.toSet()
-    }.getOrDefault(emptySet()) + "127.0.0.1"
-    fun isSelf(phone: tv.cleanyour.core.model.Tv): Boolean = phone.nickname == "This phone" ||
-        (phone.facts.model == android.os.Build.MODEL && phone.facts.manufacturer.equals(android.os.Build.MANUFACTURER, ignoreCase = true))
-    val phoneProbe = tv.cleanyour.core.probe.AdbPhoneProbe()
-    val phoneDeps get() = tv.cleanyour.core.flows.PhoneDeps(phones, phoneAccess, phoneProbe, runner, engine, ledger, snapshots,
-        tv.cleanyour.core.flows.BlockAds(runner, engine, ledger, FlowLog { CytLog.i(it) }, onStarted = sessionEnd::touched),
-        clock, FlowLog { CytLog.i(it) }, tv.cleanyour.core.model.PackageName(app.packageName), ::isSelf, prober, appScope = workScope,
-        extras = tv.cleanyour.core.spec.BundledPhoneExtras.bundled)
-    fun phoneConnect(scope: CoroutineScope, self: Boolean) = tv.cleanyour.core.flows.PhoneConnectMachine(phoneAccess, phoneDiscovery, scope, self, ::ownHosts)
-    fun phoneManage(scope: CoroutineScope, id: TvId) = tv.cleanyour.core.flows.PhoneManageMachine(phoneDeps, scope, id)
     fun switchedOff(scope: CoroutineScope, tvId: TvId) = SwitchedOffMachine(manageDeps, scope, tvId)
     fun leftovers(scope: CoroutineScope, tvId: TvId) = LeftoversMachine(manageDeps, scope, tvId)
     fun homeScreen(scope: CoroutineScope, tvId: TvId, again: Boolean = false) = HomeScreenMachine(manageDeps, scope, tvId, again)

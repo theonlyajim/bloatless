@@ -1,5 +1,0 @@
-package:/data/app/~~aa==/com.whatsapp-bb==/base.apk=com.whatsapp  installer=com.android.vending uid:10180
-package:/data/app/~~cc==/com.puzzle.jewel.block-dd==/base.apk=com.puzzle.jewel.block  installer=com.android.vending uid:10230
-package:/data/app/~~ee==/com.super.cleaner.pro-ff==/base.apk=com.super.cleaner.pro  installer=com.android.chrome uid:10231
-package:/data/app/~~gg==/com.facebook.katana-hh==/base.apk=com.facebook.katana  installer=null uid:10150
-package:/data/app/~~ii==/com.swiftkey.keyboard-jj==/base.apk=com.swiftkey.keyboard  installer=com.android.vending uid:10160

@@ -78,7 +78,6 @@ class Faults {
     var bootSettleMs = 2_000L
     var cnxnDelayMs = 0L
     var requireTls = false               // answer CNXN with STLS (an Android 11+ set in TLS-only mode)
-    var plainAfterStls = false           // with requireTls: take the client's STLS and go on in the clear, no AUTH (TLS authenticates)
     var refuseOpens = false              // answer every OPEN with CLSE
 }
 
@@ -225,12 +224,9 @@ class ServerConnection(private val adbd: FakeAdbd, private val socket: AdbSocket
             if (faults.requireTls) {
                 send(AdbProtocol.A_STLS, AdbProtocol.STLS_VERSION, 0)
                 adbd.events += "sent STLS"
-                if (!faults.plainAfterStls) awaitCancellation()
-                val stls = readFrame() ?: return
-                if (stls.command != AdbProtocol.A_STLS) { adbd.events += "protocol: expected STLS, got ${AdbProtocol.name(stls.command)}"; return }
-                adbd.events += "tls up"
+                awaitCancellation()
             }
-            if (!faults.requireTls && tv.adbSecure && !authenticate()) return
+            if (tv.adbSecure && !authenticate()) return
             if (faults.cnxnDelayMs > 0) delay(faults.cnxnDelayMs)
             val banner = tv.banner().toByteArray(Charsets.US_ASCII)
             send(A_CNXN, AdbProtocol.VERSION, tv.maxPayload, banner.copyOf(banner.size + 1))

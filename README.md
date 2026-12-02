@@ -6,7 +6,7 @@
   <a href="https://github.com/udhaykumarbala/cleanyourtv-app/releases/latest"><img src="https://img.shields.io/github/v/release/udhaykumarbala/cleanyourtv-app?style=flat&color=E8A84C&labelColor=15181e&label=download%20APK" alt="Download the latest APK"></a>
   <img src="https://img.shields.io/badge/TVs-173%20lists%20%C2%B7%2047%20brands-E8A84C?style=flat&labelColor=15181e" alt="173 TV lists from 47 brands">
   <img src="https://img.shields.io/badge/phone-Android%209%2B-E8A84C?style=flat&labelColor=15181e" alt="Android 9 or newer">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0--or--later-E8A84C?style=flat&labelColor=15181e" alt="GPL-3.0-or-later licence"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-E8A84C?style=flat&labelColor=15181e" alt="MIT licence"></a>
 </p>
 
 <h3 align="center">A community-built phone app for <a href="https://github.com/Gathin23/cleanyourtv">Clean Your TV</a>.<br>Anyone can clean up their TV: no laptop, no coding agent, no cables.</h3>
@@ -196,6 +196,6 @@ reviewed and tested the app, and every change went through automated tests and r
 - The [Outfit](https://github.com/Outfitio/Outfit-Fonts) typeface (SIL Open Font License 1.1).
 - The people who tested the app on their own TVs and told us how it went: [Testers](https://udhaykumarbala.github.io/cleanyourtv-app/testers/).
 
-Full list: [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES). Licence: [GPL-3.0-or-later](LICENSE) since 1.2.0 (it ships the lists of [UAD-ng](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation)); based on Clean Your TV (MIT), whose notice is kept.
+Full list: [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES). Licence: [MIT](LICENSE), like Clean Your TV.
 
 If the app saved you an evening, you can [buy me a coffee](https://buymeacoffee.com/udhaykumarbala).

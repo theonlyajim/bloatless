@@ -1,9 +1,0 @@
-== SYSTEM_ALERT_WINDOW allow
-com.google.android.odad
-com.google.android.dialer
-com.google.android.googlequicksearchbox
-com.gathin.tvhome
-== REQUEST_INSTALL_PACKAGES allow
-No operations.
-== POST_NOTIFICATION ignore
-No operations.

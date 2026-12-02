@@ -118,8 +118,6 @@ object LogCodes {
         is Op.AccessibilityRemove -> "AccessibilityRemove ${op.component.flat}${if (op.expected == null) " on the TV" else ""}"
         is Op.ArmHelperWatchdog -> "ArmHelperWatchdog"
         is Op.AppOpAllow -> "AppOpAllow ${op.appOp.name}"
-        is Op.SetAppOp -> "SetAppOp ${op.pkg.value} ${op.appOp.name} ${op.mode.name.lowercase()}"
-        is Op.RemoveUserApp -> "RemoveUserApp ${op.pkg.value}"
     }
 
     // How the profile resolved: "exact <id>", "candidate <id>" (test build: a list not tested yet,

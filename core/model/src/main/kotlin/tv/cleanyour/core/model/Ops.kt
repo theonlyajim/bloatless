@@ -79,18 +79,9 @@ sealed interface Op {
     // Bloatless: `appops set <pkg> <op> allow` for our own home screen, so the azan can open over the
     // app on screen (SYSTEM_ALERT_WINDOW). The app-op name is an enum, never data; not undone (the
     // grant goes with the app when it is uninstalled).
-    data class AppOpAllow(val pkg: PackageName, val appOp: AppOpName) : Op
-    // RFC-PHONE-1: a phone app's app-op set to `mode`; Prior.settingValue holds the mode it had (lowercase), its inverse.
-    // Bloatless 1.1.2: `permission` (POST_NOTIFICATION on Android 13+ only, set by the planner from the phone's SDK):
-    // the POST_NOTIFICATIONS permission is taken away (user-fixed) or given back as well, since on those
-    // Androids the app-op follows the permission and `appops set` alone is put straight back.
-    data class SetAppOp(val pkg: PackageName, val appOp: AppOpName, val mode: AppOpMode, val permission: Boolean = false) : Op
-    // RFC-PHONE-1: a phone's user app uninstalled for user 0; cannot be put back.
-    data class RemoveUserApp(val pkg: PackageName) : Op }
+    data class AppOpAllow(val pkg: PackageName, val appOp: AppOpName) : Op }
 
-// Bloatless: the app-ops AppOpAllow may set; RFC-PHONE-1 adds the two phones need.
-enum class AppOpName { SYSTEM_ALERT_WINDOW, POST_NOTIFICATION, REQUEST_INSTALL_PACKAGES }
-// RFC-PHONE-1: an app-op's mode as `appops set` spells it (lowercase).
-enum class AppOpMode { ALLOW, IGNORE, DENY, DEFAULT }
+// Bloatless: the app-ops AppOpAllow may set.
+enum class AppOpName { SYSTEM_ALERT_WINDOW }
 
 data class ChangeRecord(val planId: PlanId, val step: Int, val op: Op, val prior: Prior?, val atMs: Long)   // R0: 1 derived from journals, for undo and restore files

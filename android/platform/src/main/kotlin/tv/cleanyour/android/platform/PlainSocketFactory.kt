@@ -43,7 +43,6 @@ class PlainSocketFactory : SocketFactory {
 
 // Blocking socket I/O on Dispatchers.IO; close() from any thread unblocks a pending read.
 class TcpAdbSocket(private val socket: Socket) : AdbSocket {
-    val raw: Socket get() = socket   // Bloatless 1.1.0: the STLS upgrade wraps it in TLS
     private val input = socket.getInputStream()
     private val output = socket.getOutputStream()
 

@@ -46,7 +46,6 @@ import tv.cleanyour.adb.wire.AdbProtocol.A_STLS
 import tv.cleanyour.adb.wire.AdbProtocol.A_SYNC
 import tv.cleanyour.adb.wire.AdbProtocol.A_WRTE
 import tv.cleanyour.core.model.AdbError
-import tv.cleanyour.core.model.Sha256
 import tv.cleanyour.core.model.AdbException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
@@ -236,11 +235,10 @@ internal class ConnectionCore private constructor(
             onAwaitingAllow: suspend (String) -> Unit,
             firstAuthTimeoutMs: Long,
             sendPublicKey: Boolean = true,
-            tlsPin: Sha256? = null,   // Bloatless 1.1.0: the phone's certificate from pairing, for the STLS upgrade
         ): ConnectionCore {
             var sock = socket
             try {
-                val (upgraded, banner) = handshake(sock, signer, tls, onAwaitingAllow, firstAuthTimeoutMs, sendPublicKey, tlsPin)
+                val (upgraded, banner) = handshake(sock, signer, tls, onAwaitingAllow, firstAuthTimeoutMs, sendPublicKey)
                 sock = upgraded
                 val parentContext = currentCoroutineContext()
                 val scope = CoroutineScope(parentContext.minusKey(Job) + SupervisorJob())
@@ -310,7 +308,6 @@ internal class ConnectionCore private constructor(
             onAwaitingAllow: suspend (String) -> Unit,
             firstAuthTimeoutMs: Long,
             sendPublicKey: Boolean,
-            tlsPin: Sha256?,
         ): Pair<AdbSocket, Banner> {
             var socket = socket0
             writeFrame(socket, FrameCodec.encode(A_CNXN, AdbProtocol.VERSION, AdbProtocol.MAX_PAYLOAD, AdbProtocol.CONNECT_PAYLOAD))
@@ -322,7 +319,7 @@ internal class ConnectionCore private constructor(
                     A_STLS -> {
                         if (tls == null) throw protocolError("the TV requires TLS (STLS), which 0.1 does not support")
                         writeFrame(socket, FrameCodec.encode(A_STLS, AdbProtocol.STLS_VERSION, 0))
-                        socket = tls.upgrade(socket, tlsPin)
+                        socket = tls.upgrade(socket, null)
                     }
                     A_AUTH -> {
                         if (m.arg0 != AdbProtocol.AUTH_TOKEN) throw protocolError("unexpected AUTH type ${m.arg0}")

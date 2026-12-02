@@ -1,3 +1,0 @@
-    time="2026-11-27 10:31:05" type=ACTIVITY_RESUMED package=com.super.cleaner.pro class=com.super.cleaner.pro.AdActivity instanceId=1 taskRootPackage=com.super.cleaner.pro taskRootClass=com.super.cleaner.pro.AdActivity flags=0x0 
-    time="2026-11-27 10:40:12" type=ACTIVITY_RESUMED package=com.whatsapp class=com.whatsapp.Conversation instanceId=2 taskRootPackage=com.whatsapp taskRootClass=com.whatsapp.Main flags=0x0 
-    time="2026-11-27 10:42:30" type=ACTIVITY_RESUMED package=com.puzzle.jewel.block class=com.unity3d.ads.adunit.AdUnitActivity instanceId=3 taskRootPackage=com.puzzle.jewel.block taskRootClass=com.unity3d.ads.adunit.AdUnitActivity flags=0x0 

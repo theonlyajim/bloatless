@@ -1,6 +1,5 @@
 package tv.cleanyour.core.planner
 
-import tv.cleanyour.core.model.AppOpMode
 import tv.cleanyour.core.model.AppOpName
 import tv.cleanyour.core.model.BlobRef
 import tv.cleanyour.core.model.ChangeRecord
@@ -113,8 +112,6 @@ class DefaultPlanner(
             is PlanRequest.UpdateLauncher -> { d.updateLauncher(request.launcher); PlanKind.UPDATE_LAUNCHER }
             PlanRequest.HomeHelperOff -> { d.helperOff(); PlanKind.HOME_HELPER_OFF }
             is PlanRequest.BlockAds -> { d.blockAds(request.on, request.changes); PlanKind.BLOCK_ADS }
-            is PlanRequest.PhoneAction -> { d.phoneAction(request); PlanKind.PHONE_ACTION }
-            is PlanRequest.BrandExtras -> { d.brandExtras(request); PlanKind.PHONE_ACTION }
         }
         if (d.reasons.isNotEmpty()) return PlanResult.Refused(d.reasons.toList())
         val steps = d.steps.toList()
@@ -709,60 +706,6 @@ class DefaultPlanner(
             }
         }
 
-        // Bloatless 1.1.0 (phones): one verb on the named apps; nothing for an app already in that state.
-        // Bloatless 1.2.0: brand extras, system packages from the bundled UAD-ng list; switch off or on only.
-        fun brandExtras(r: PlanRequest.BrandExtras) {
-            val pkgs = snapshot.packages
-            val plan = r.off.toSet()
-            for (pkg in r.off) {
-                BrandExtras.offRefusal(pkg, r.catalog, pkgs, r.roles, r.self, r.ownPkg, snapshot)?.let { refuse("${pkg.value}: $it"); return }
-            }
-            for (pkg in r.on) {
-                BrandExtras.refusal(pkg, r.catalog, pkgs, r.roles, r.self, r.ownPkg)?.let { refuse("${pkg.value}: $it"); return }
-            }
-            for (pkg in r.off) {
-                val entry = r.catalog.entries.getValue(pkg)
-                BrandExtras.blockedBy(entry, pkgs, plan)?.let { n -> refuse("${pkg.value}: needed by ${r.catalog.entries[n]?.name ?: n.value}"); return }
-            }
-            for (pkg in r.off) {
-                val st = pkgs.getValue(pkg)
-                if (BrandExtras.isOn(st)) step(Op.Disable(pkg), Prior(packageState = st.enabled), GROUP_PHONE, "Switching off ${r.catalog.entries.getValue(pkg).name}", FailurePolicy.CONTINUE)
-            }
-            for (pkg in r.on) {
-                val st = pkgs.getValue(pkg)
-                if (!BrandExtras.isOn(st)) step(Op.Enable(pkg), Prior(packageState = st.enabled), GROUP_PHONE, "Switching ${r.catalog.entries.getValue(pkg).name} back on", FailurePolicy.CONTINUE)
-            }
-        }
-
-        fun phoneAction(r: PlanRequest.PhoneAction) {
-            // The sideload switch names every app that may install: a protected one among them is left out, not a refusal.
-            val pkgs = if (r.verb in PhoneRules.ANY_APP) r.pkgs.filter { PhoneRules.refusal(it, r.apps.firstOrNull { a -> a.pkg == it }, r.verb, r.roles, r.self, r.ownPkg) == null }
-                else r.pkgs
-            for (pkg in pkgs) {
-                val app = r.apps.firstOrNull { it.pkg == pkg }
-                PhoneRules.refusal(pkg, app, r.verb, r.roles, r.self, r.ownPkg)?.let { refuse("${pkg.value}: $it"); return }
-            }
-            // Android 13+: notifications follow the POST_NOTIFICATIONS permission (see Op.SetAppOp.permission).
-            val notifyByPermission = snapshot.facts.sdk >= 33
-            fun op(pkg: PackageName, o: AppOpName, mode: AppOpMode, prior: String, text: String) =
-                step(Op.SetAppOp(pkg, o, mode, permission = o == AppOpName.POST_NOTIFICATION && notifyByPermission), Prior(settingValue = prior), GROUP_PHONE, text, FailurePolicy.CONTINUE)
-            for (pkg in pkgs) {
-                val app = r.apps.firstOrNull { it.pkg == pkg }
-                val n = name(pkg)
-                when (r.verb) {
-                    PhoneVerb.SWITCH_OFF -> if (app?.enabled != false) step(Op.Disable(pkg), Prior(packageState = state(pkg)?.enabled ?: EnabledState.ENABLED), GROUP_PHONE, "Switching off $n", FailurePolicy.CONTINUE)
-                    PhoneVerb.SWITCH_ON -> if (app?.enabled == false) step(Op.Enable(pkg), Prior(packageState = state(pkg)?.enabled ?: EnabledState.DISABLED_USER), GROUP_PHONE, "Switching $n back on", FailurePolicy.CONTINUE)
-                    PhoneVerb.REMOVE -> step(Op.RemoveUserApp(pkg), Prior(present = true), GROUP_PHONE, "Removing $n", FailurePolicy.CONTINUE)
-                    PhoneVerb.STOP_DRAWING -> if (app?.drawsOver == true) op(pkg, AppOpName.SYSTEM_ALERT_WINDOW, AppOpMode.IGNORE, "allow", "Stopping $n from drawing over other apps")
-                    PhoneVerb.ALLOW_DRAWING -> if (app?.drawsOver == false) op(pkg, AppOpName.SYSTEM_ALERT_WINDOW, AppOpMode.ALLOW, "ignore", "Letting $n draw over other apps again")
-                    PhoneVerb.MUTE -> if (app?.notificationsMuted != true) op(pkg, AppOpName.POST_NOTIFICATION, AppOpMode.IGNORE, "default", "Muting $n")
-                    PhoneVerb.UNMUTE -> if (app?.notificationsMuted == true) op(pkg, AppOpName.POST_NOTIFICATION, AppOpMode.DEFAULT, "ignore", "Letting $n notify again")
-                    PhoneVerb.BLOCK_SIDELOAD -> op(pkg, AppOpName.REQUEST_INSTALL_PACKAGES, AppOpMode.DENY, "allow", "Stopping $n from installing apps")
-                    PhoneVerb.ALLOW_SIDELOAD -> op(pkg, AppOpName.REQUEST_INSTALL_PACKAGES, AppOpMode.ALLOW, "deny", "Letting $n install apps again")
-                }
-            }
-        }
-
         fun helperOff() {
             val list = HomeHelper.list(snapshot)
             if (!HelperLines.listed(list)) return   // already off
@@ -1029,14 +972,6 @@ class DefaultPlanner(
                         if (t.key == SettingKey.ACCESSIBILITY_ENABLED && (HelperLines.entries(accList).isNotEmpty() || accOn == "0")) continue
                         step(Op.SettingsPut(t.key, original), Prior(settingValue = current), GROUP_UNDO, "Putting back the TV's ${t.key.key.replace('_', ' ')} setting", FailurePolicy.CONTINUE)
                     }
-                    // RFC-PHONE-1: a phone app's app-op back to the mode it had before this app first set it
-                    // (TVs never have these records). The snapshot holds no app-ops, so the write is unconditional.
-                    is UndoOrder.Target.AppOp -> {
-                        val set = c.op as? Op.SetAppOp ?: continue
-                        if (!installed(t.pkg)) continue
-                        val back = renderer.inverse(set, c.prior ?: Prior()) ?: continue
-                        step(back, Prior(settingValue = set.mode.name.lowercase()), GROUP_UNDO, "Putting back ${name(t.pkg)}'s ${t.appOp.name.lowercase().replace('_', ' ')} setting", FailurePolicy.CONTINUE)
-                    }
                     UndoOrder.Target.Home -> if (originalHome != null && originalHome != launcher) useStockHome(originalHome, null, changes)
                     is UndoOrder.Target.App -> {
                         val pkg = t.pkg
@@ -1177,7 +1112,6 @@ class DefaultPlanner(
         const val GROUP_MODULE = "module"
         const val GROUP_UNDO = "undo"
         const val GROUP_BLOCK_ADS = "block_ads"   // Bloatless 1.0.9
-        const val GROUP_PHONE = "phone"   // Bloatless 1.1.0
         const val GROUP_SESSION_END = "session_end"
         const val GROUP_RESTORE = "restore"
         const val GROUP_REBOOT = "reboot"
