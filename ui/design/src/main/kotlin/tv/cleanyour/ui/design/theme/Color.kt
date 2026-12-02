@@ -35,8 +35,9 @@ val DarkCytColors = CytColors(
     surface3 = Color(0xFF2A2A2C), rim = Color(0xFF2A2A2C), outline = Color(0xFF262628),
     outlineStrong = Color(0x5CFFFFFF), textPrimary = Color(0xFFF5F5F7),
     textSecondary = Color(0xFFA1A1A6), textTertiary = Color(0xFF98989E),
-    primary = Color(0xFF5DCAA5), onPrimary = Color(0xFF04342C), primaryPressed = Color(0xFF4AB892),
-    accent = Color(0xFF5DCAA5),
+    // Bloatless 2.0 (look B): the lighter green of the calm look.
+    primary = Color(0xFF3FCF9C), onPrimary = Color(0xFF06261C), primaryPressed = Color(0xFF35B88A),
+    accent = Color(0xFF3FCF9C),
     glowBrand = Color(0xFF1D9E75), glowTv = Color(0xFF1D9E75),
     success = Color(0xFF30D158), successContainer = Color(0xFF0D2A16),
     onSuccessContainer = Color(0xFF5CE07E), warning = Color(0xFFFFB340),
@@ -47,20 +48,21 @@ val DarkCytColors = CytColors(
     glassFillTop = Color.White.copy(alpha = 0.09f), glassFillBottom = Color.White.copy(alpha = 0.04f),
     glassSpecular = Color.White.copy(alpha = 0.08f),
     // Bloatless: the chosen row is tinted teal with a teal rim, as in the mockups.
-    highlightFillTop = Color(0x2E5DCAA5), highlightFillBottom = Color(0x145DCAA5),
-    highlightSpecular = Color.White.copy(alpha = 0.10f), highlightRim = Color(0xCC5DCAA5),
-    highlightRing = Color(0xFF5DCAA5),
+    highlightFillTop = Color(0x2E3FCF9C), highlightFillBottom = Color(0x143FCF9C),
+    highlightSpecular = Color.White.copy(alpha = 0.10f), highlightRim = Color(0xCC3FCF9C),
+    highlightRing = Color(0xFF3FCF9C),
     glowCoreAlpha = 0.10f, glowMidAlpha = 0.04f,   // Bloatless: a quieter glow, the page reads flat
     isDark = true,
 )
 
+// Bloatless 2.0, look B "Calm and light": an off-white page, white cards with no border, one green.
 val LightCytColors = CytColors(
-    bg = Color(0xFFF2F2F4), surface1 = Color(0xFFFFFFFF), surface2 = Color(0xFFF7F7F9),
-    surface3 = Color(0xFFE6E6EA), rim = Color(0x1A000000), outline = Color(0x14000000),
-    outlineStrong = Color(0x52000000), textPrimary = Color(0xFF0B0B0C),
-    textSecondary = Color(0xFF4A4A50), textTertiary = Color(0xFF5A5A61),
-    primary = Color(0xFF0F6E56), onPrimary = Color(0xFFFFFFFF), primaryPressed = Color(0xFF085041),
-    accent = Color(0xFF0F6E56),
+    bg = Color(0xFFF6F5F2), surface1 = Color(0xFFFFFFFF), surface2 = Color(0xFFFFFFFF),
+    surface3 = Color(0xFFEDEBE6), rim = Color.Transparent, outline = Color.Transparent,
+    outlineStrong = Color(0x52000000), textPrimary = Color(0xFF1D2321),
+    textSecondary = Color(0xFF4A5450), textTertiary = Color(0xFF5E6864),
+    primary = Color(0xFF0F7F64), onPrimary = Color(0xFFFFFFFF), primaryPressed = Color(0xFF0B6A53),
+    accent = Color(0xFF13896D),
     glowBrand = Color(0xFF1D9E75), glowTv = Color(0xFF1D9E75),
     success = Color(0xFF157030), successContainer = Color(0xFFE3F4E8),
     onSuccessContainer = Color(0xFF0F5A26), warning = Color(0xFF8F5300),
@@ -71,8 +73,8 @@ val LightCytColors = CytColors(
     glassFillTop = Color.White.copy(alpha = 0.72f), glassFillBottom = Color.White.copy(alpha = 0.56f),
     glassSpecular = Color.White.copy(alpha = 0.50f),
     highlightFillTop = Color.White.copy(alpha = 0.95f), highlightFillBottom = Color.White.copy(alpha = 0.80f),
-    highlightSpecular = Color.White.copy(alpha = 0.60f), highlightRim = Color(0xCC0F6E56),
-    highlightRing = Color(0xFF0F6E56),
+    highlightSpecular = Color.White.copy(alpha = 0.60f), highlightRim = Color(0xCC13896D),
+    highlightRing = Color(0xFF13896D),
     glowCoreAlpha = 0.14f, glowMidAlpha = 0.06f,
     isDark = false,
 )

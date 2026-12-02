@@ -27,15 +27,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // Always dark (D-W8-27): light icons on transparent bars whatever the phone's own mode.
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            // Bloatless 2.0: the bars follow the phone's light or dark mode, as the app does.
+            statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
         graph.credentialGate.attach(this)
         setContent {
-            // D-W8-27: 0.1 is always the dark, black-and-glass design (mockups, DESIGN-SYSTEM 2),
-            // whatever the phone's own mode. The light tokens stay in :ui:design, unused.
-            CytTheme(darkTheme = true) {
+            // Bloatless 2.0 (look B): light or dark as the phone is set.
+            CytTheme(darkTheme = androidx.compose.foundation.isSystemInDarkTheme()) {
                 var start by remember { mutableStateOf<Dest?>(null) }
                 LaunchedEffect(Unit) {
                     graph.tvs.load()
