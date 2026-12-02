@@ -2,6 +2,15 @@
 
 All notable changes to the app. Versions follow [semantic versioning](https://semver.org/).
 
+## Bloatless 2.0.0 (2026-12-02)
+- Bloatless is a TV app again. The phone and tablet part of 1.1.0 to 1.3.0 is gone from the app (it was getting
+  too complicated); it is kept in the code's history (branch phones-archive, tag v1.3.0-phones) to try again later.
+- A cleaned TV gets the Glass look (the Glass style with the Navy picture). Change it any time under Home screen.
+- A calmer, lighter look for the app, which follows your phone's light or dark mode, and a new logo and icon.
+- "Your TV is clean" at the end, with "Try another look"; "Clean again" on the TV's page.
+- Credits: thanks to our lab rat, Hamdan a.k.a Gopal.
+- The licence is MIT again (as Clean Your TV).
+
 ## Bloatless 1.3.0 (2026-11-27)
 - Brand extras ticks only clear junk now: ad and tracking services and partner apps (preinstalled games and
   stubs). Apps you used in the last 30 days are never ticked and say "You use this". Brand apps, Google
