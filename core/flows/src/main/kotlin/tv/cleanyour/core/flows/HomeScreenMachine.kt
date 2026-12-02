@@ -525,6 +525,9 @@ class HomeScreenMachine(
         const val FIRST_WITH_TV_SETTINGS = 5L
         const val LOOK_SHOT_DELAY_MS = 2_000L
         const val DEFAULT_LOOK = "default"
+        // Bloatless 2.0: Setup's look for a TV this phone never customised: the Glass style with the
+        // Navy picture (gallery id "glass", upstream's Glass wallpaper), in the new form.
+        val GLASS_CHOICE = HomeChoice(dock = emptyList(), themeId = null, picture = "glass", style = tv.cleanyour.core.spec.StyleId.GLASS.id)
 
         // 0.4.0: the looks on offer today; a dated look (a festival) up to its last day.
         private fun offeredThemes(d: ManageDeps): List<ThemeOption> = LookDrafts(d.themes, d.pictures, d.encoder, d.clock).offered()

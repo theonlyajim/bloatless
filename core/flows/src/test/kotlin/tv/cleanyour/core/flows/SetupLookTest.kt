@@ -93,8 +93,8 @@ class SetupLookTest {
     @Test fun appsInARowAndThePictureOnlyChangeTheDraftAndALookTapResetsTheCount() = runTest(timeout = 30.seconds) {
         val h = Harness()
         val m = found(h)
-        assertEquals("default", m.extras.value.look?.themeId)
-        assertEquals(StyleId.CLASSIC to LookPicture.NONE_ID, m.extras.value.look?.let { it.style to it.picture }, "Setup's Default look")
+        // Bloatless 2.0: a TV never customised starts on the Glass look (the Glass style, the Navy picture).
+        assertEquals(StyleId.GLASS to "glass", m.extras.value.look?.let { it.style to it.picture }, "Setup's default look is Glass")
         m.dispatch(SetupIntent.SetDock(apps)); settle()
         m.dispatch(SetupIntent.SetTheme("console")); settle()
         assertEquals(7 to "cobalt", m.extras.value.look?.let { it.columns to it.picture }, "Console's own")
@@ -188,7 +188,7 @@ class SetupLookTest {
             h.blobs.bytes(h.planner.requests.filterIsInstance<PlanRequest.ApplyTheme>().last().config))).doc
         fun check(fill: Boolean, what: String) = assertEquals(listOf<Any?>(live, fill), pushed().let { listOf(it.liveTvPackage, it.fillDock) }, what)
         home.dispatch(HomeScreenIntent.OpenLook); settle()
-        home.dispatch(HomeScreenIntent.Look(LookEdit.SelectStyle(StyleId.GLASS))); settle()
+        home.dispatch(HomeScreenIntent.Look(LookEdit.SelectStyle(StyleId.CALM))); settle()   // 2.0: Setup's look is already Glass
         home.dispatch(HomeScreenIntent.UseLook); settle()
         check(true, "a look change after Setup")
         home.dispatch(HomeScreenIntent.RestoreMine); settle()

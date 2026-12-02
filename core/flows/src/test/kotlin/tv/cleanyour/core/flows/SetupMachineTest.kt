@@ -881,11 +881,12 @@ class SetupMachineTest {
         // no picture, 4 apps in a row), and this 1 GB TV gets Quick movement.
         // 0.4.7: fill_dock true for the dock Setup picked, false once the person sets one; the TV's
         // Live TV app (Samples' com.android.tv) in both.
-        fun expected(dock: List<PackageName>, picked: Boolean = false) = LauncherConfigCodec.encode(LiveTvKeys.apply(
-            LookKeys.build(LookKeys.spec(StyleId.CLASSIC, movement = Movement.QUICK), PictureKeys(false, "#000000", 0, 0), 4, dock, cards = false)
+        // Bloatless 2.0: the default look is the Glass style (its Navy picture is not in this test's gallery: no picture).
+        fun expected(dock: List<PackageName>, picked: Boolean = false, style: StyleId = StyleId.CLASSIC) = LauncherConfigCodec.encode(LiveTvKeys.apply(
+            LookKeys.build(LookKeys.spec(style, movement = Movement.QUICK), PictureKeys(false, "#000000", 0, 0), 4, dock, cards = false)
                 .let { if (picked) it.copy(fillDock = true) else it }, PackageName("com.android.tv")))
         // The first plan: the picked dock on Setup's Default look.
-        val first = expected(listOf(PackageName("com.netflix.ninja")), picked = true)
+        val first = expected(listOf(PackageName("com.netflix.ninja")), picked = true, style = StyleId.GLASS)
         assertEquals(first.decodeToString(), h.blobs.bytes(assertNotNull(last().config)).decodeToString())
         assertNull(last().wallpaper)
         // A look and a dock with a row under it: one config.json with both. Aurora migrates to

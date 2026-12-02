@@ -88,7 +88,8 @@ class Harness(val clock: FakeClock = FakeClock(Samples.NOW_MS), val facts: tv.cl
     val foreground = AppForeground(true)
     val sessionEnd = SessionEnd(sessions, discovery, tvs, runner, foreground)
     val access = TvAccess(sessions, discovery, tvs, clock)
-    val themes = FakeThemeSource(listOf(Theme("aurora", "Aurora", "Navy with a wallpaper", LauncherConfigDoc(), null)))
+    // A var so a test can add gallery pictures before Setup starts (Bloatless 2.0: the Glass default's Navy picture).
+    var themes = FakeThemeSource(listOf(Theme("aurora", "Aurora", "Navy with a wallpaper", LauncherConfigDoc(), null)))
 
     var setupPlan: Plan = plan(listOf(Op.Disable(adPkg), Op.Disable(promoPkg)))
 

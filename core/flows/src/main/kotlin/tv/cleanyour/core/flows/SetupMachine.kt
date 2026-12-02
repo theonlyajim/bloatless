@@ -1132,12 +1132,12 @@ class SetupMachine(
     private fun setLevel(level: Level) = editDraft { it.copy(level = level) }
 
     // look2: the look step's choice as the wizard keeps it: the new form (WizardDraft.look), else the
-    // 0.4.0 fields (a draft of 0.4.0, or Setup run again on a TV with a saved 0.4.0 look), else none
-    // (a TV this phone never customised: Setup's Default look, Classic with no picture).
-    private fun lookChoice(draft: WizardDraft): HomeChoice? =
+    // 0.4.0 fields (a draft of 0.4.0, or Setup run again on a TV with a saved 0.4.0 look), else, for a
+    // TV this phone never customised, Bloatless 2.0's default: the Glass look (HomeScreenMachine.GLASS_CHOICE).
+    private fun lookChoice(draft: WizardDraft): HomeChoice =
         draft.look?.let { HomePrefs.decode(it) }?.takeIf { it.isNew }
             ?: if (draft.themeId != null || draft.picture != null || draft.columns != null)
-                HomeChoice(emptyList(), draft.themeId, picture = draft.picture, columns = draft.columns) else null
+                HomeChoice(emptyList(), draft.themeId, picture = draft.picture, columns = draft.columns) else HomeScreenMachine.GLASS_CHOICE
 
     // The draft's apps in a row: the open look step's, else its choice's.
     private fun columnsOf(draft: WizardDraft): Int = mutableExtras.value.look?.columns ?: drafts.partsOf(lookChoice(draft), lookContext.tv, autoPick = false).columns
