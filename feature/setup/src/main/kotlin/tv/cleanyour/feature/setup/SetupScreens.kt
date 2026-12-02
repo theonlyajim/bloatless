@@ -168,7 +168,8 @@ fun SetupFlow(
         is SetupState.Working -> WorkingScreen(state, extras, actions, modifier)
         is SetupState.Check -> CheckScreen(state, extras, actions, modifier, nowMs)
         is SetupState.Stopped -> StoppedScreen(state, extras, actions, modifier)
-        is SetupState.Done -> DoneScreen(state, extras, actions, modifier, onHelpAddTv = { onRoute("report/tv/${state.tvId.value}") }, onOpenUrl = onOpenUrl)
+        is SetupState.Done -> DoneScreen(state, extras, actions, modifier, onHelpAddTv = { onRoute("report/tv/${state.tvId.value}") }, onOpenUrl = onOpenUrl,
+            onTryAnotherLook = { onRoute("home/${state.tvId.value}") })
         else -> {}
     }
 }
@@ -896,7 +897,8 @@ internal fun DetailsContent(lines: List<String>) {
 // "Clean-up done", the lead says so with "Why", there is no card to add, and the restart line says
 // the home screen is the TV's own. After a failed switch the next step is Home screen for this TV.
 @Composable
-fun DoneScreen(state: SetupState.Done, extras: SetupExtras, actions: SetupActions, modifier: Modifier = Modifier, onHelpAddTv: () -> Unit = {}, onOpenUrl: (String) -> Unit = {}) {
+fun DoneScreen(state: SetupState.Done, extras: SetupExtras, actions: SetupActions, modifier: Modifier = Modifier, onHelpAddTv: () -> Unit = {}, onOpenUrl: (String) -> Unit = {},
+               onTryAnotherLook: () -> Unit = {}) {
     val s = state.summary
     val locale = LocalConfiguration.current.locales[0]
     val finishing = extras.finishing
@@ -924,7 +926,10 @@ fun DoneScreen(state: SetupState.Done, extras: SetupExtras, actions: SetupAction
         Box(Modifier.padding(top = 16.dp, start = 6.dp).semantics { contentDescription = doneCd }) { GlassCheckMark() }
         // Issue #15: a run that changed nothing says so, never "Your TV is ready" over "0 things".
         val nothing = extras.doneNothing
-        ScreenTitle(stringResource(when { nothing -> R.string.done_title_nothing; kept != null -> R.string.done_title_kept; else -> R.string.done_title }),
+        // Bloatless 2.0: the new home screen is on with Setup's look (Glass unless the person chose another):
+        // "Your TV is clean", and another look one tap away. Every other ending keeps its words.
+        val clean = !nothing && kept == null && s.homeScreenOn && !extras.doneLookFailed && !(extras.helperOn && extras.doneHomeKept == null)
+        ScreenTitle(stringResource(when { nothing -> R.string.done_title_nothing; kept != null -> R.string.done_title_kept; clean -> R.string.done_clean_title; else -> R.string.done_title }),
             Modifier.padding(top = 22.dp), size = TitleSize.DISPLAY)
         val lead = when {
             // "We weren't sure about anything" only when nothing was planned on a TV without an exact list.
@@ -936,11 +941,13 @@ fun DoneScreen(state: SetupState.Done, extras: SetupExtras, actions: SetupAction
             })
             // RFC-HELPER-1 (test build): the helper's redirect, never "New home screen on" as for the switch.
             extras.helperOn && extras.doneHomeKept == null -> msg(R.string.done_body_helper, "count" to s.switchedOff)
+            clean -> msg(R.string.done_clean_line, "count" to s.switchedOff)
             s.homeScreenOn -> msg(R.string.done_body, "count" to s.switchedOff)
             blocked != null -> msg(R.string.done_body_home_kept, "count" to s.switchedOff)
             else -> msg(R.string.done_body_no_home, "count" to s.switchedOff)
         }
         Lead(lead, Modifier.padding(top = 8.dp))
+        if (clean) SecondaryButton(stringResource(R.string.done_try_another), onTryAnotherLook, Modifier.padding(top = 12.dp))
         if (blocked != null) TertiaryButton(stringResource(R.string.kept_why), { why = true })
         // QA of 0.4.5: the home screen switch was tried and the TV's own home screen is back; Done says so and why.
         extras.doneHomeKept?.let { outcome ->

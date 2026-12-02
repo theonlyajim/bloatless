@@ -34,7 +34,7 @@
     <string name="manage_tv_card_cd">{tv}. {state}. {checked}</string>
     <string name="manage_thumbnail_cd">The last picture from {tv}. Tap to refresh.</string>
     <!-- 0.4.7 (UX finding 20, PM 11): the one name for the way back into Setup, shown for every TV -->
-    <string name="manage_clean_again">Run Setup again</string>
+    <string name="manage_clean_again">Clean again</string>
     <string name="manage_level_simple">Simple</string>
     <string name="manage_level_custom">Custom</string>
     <string name="manage_level_simple_note">Switches off the usual clutter and keeps everything else.</string>
