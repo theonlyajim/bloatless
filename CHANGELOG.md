@@ -2,6 +2,10 @@
 
 All notable changes to the app. Versions follow [semantic versioning](https://semver.org/).
 
+## Bloatless 2.0.1 (2026-12-02)
+- If this phone cleaned phones with 1.1 to 1.3, the app says once that phone cleaning is gone and lists the apps it
+  switched off on each phone, so you can turn them back on in that phone's Settings.
+
 ## Bloatless 2.0.0 (2026-12-02)
 - Bloatless is a TV app again. The phone and tablet part of 1.1.0 to 1.3.0 is gone from the app (it was getting
   too complicated); it is kept in the code's history (branch phones-archive, tag v1.3.0-phones) to try again later.

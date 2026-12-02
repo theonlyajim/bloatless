@@ -7,6 +7,11 @@
 -->
 <resources>
     <string name="app_name" translatable="false">Bloatless</string>
+    <!-- Bloatless 2.0.1: once, for a phone that cleaned phones with 1.1 to 1.3 -->
+    <string name="app_phones_gone_title">Phone cleaning is gone (for now)</string>
+    <string name="app_phones_gone_body">Bloatless is a TV app again, so it can no longer put back what it changed on a phone. These apps were switched off there; turn them back on in that phone\'s Settings › Apps if you miss them:</string>
+    <string name="app_phones_gone_none">nothing switched off</string>
+    <string name="app_phones_gone_ok">OK</string>
     <string name="app_channel_setup_name">Setting up a TV</string>
     <string name="app_channel_setup_description">Shows progress while the phone changes things on your TV, and tells you when to look at the TV.</string>
     <string name="app_restore_read_failed">Something went wrong reading the restore point</string>

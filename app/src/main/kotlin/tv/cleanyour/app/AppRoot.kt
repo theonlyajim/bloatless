@@ -175,6 +175,21 @@ fun AppRoot(graph: AppGraph, start: Dest, onExit: () -> Unit) {
     val context = LocalContext.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
+    // Bloatless 2.0.1: once, on a phone that cleaned phones with 1.1 to 1.3, say phone cleaning is gone and
+    // name what was switched off on each phone, so it can be turned back on in that phone's Settings.
+    var leftPhones by remember { mutableStateOf<List<tv.cleanyour.core.flows.LeftPhone>>(emptyList()) }
+    LaunchedEffect(Unit) { leftPhones = runCatching { tv.cleanyour.core.flows.PhoneLeftovers.read(graph.documents, graph.ledger) }.getOrDefault(emptyList()) }
+    if (leftPhones.isNotEmpty()) {
+        val close = { scope.launch { runCatching { tv.cleanyour.core.flows.PhoneLeftovers.markSeen(graph.documents) } }; leftPhones = emptyList() }
+        androidx.compose.material3.AlertDialog(onDismissRequest = { close() },
+            title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.app_phones_gone_title)) },
+            text = {
+                val none = androidx.compose.ui.res.stringResource(R.string.app_phones_gone_none)
+                androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.app_phones_gone_body) + "\n\n" +
+                    leftPhones.joinToString("\n\n") { p -> p.name + ":\n" + (p.switchedOff.joinToString("\n") { "• " + it.value }.ifEmpty { none }) })
+            },
+            confirmButton = { androidx.compose.material3.TextButton({ close() }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.app_phones_gone_ok)) } })
+    }
 
     // 0.4.6 (REPORTING-PROPOSAL 2.2): a card's "Report a problem" (IssueRoute) opens the GitHub form
     // at once, with the report in the link and the card filled in. The whole report is copied too, as
